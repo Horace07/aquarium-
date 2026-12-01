@@ -1,6 +1,6 @@
 {
   "name": "aquarium",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A live isometric office that shows what your agent is doing, designed by Claude from your own project: /aquarium-init reads the project and its agents, then lays out stations, furniture and rules.",
   "license": "MIT",
   "keywords": [

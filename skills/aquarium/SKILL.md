@@ -1,6 +1,6 @@
 ---
 name: aquarium
-description: Open the aquarium, the live office that shows what the agent is doing in this project, or put a shortcut to it on the desktop. Use when the user types /aquarium or asks to open, show, replay, demo the aquarium or create its shortcut.
+description: Open the aquarium, the live office that shows what the agent is doing in this project, or put a shortcut to it at the project root. Use when the user types /aquarium or asks to open, show, replay, demo the aquarium or create its shortcut.
 ---
 
 # Open the aquarium
@@ -12,7 +12,7 @@ python "${CLAUDE_PLUGIN_ROOT}/aquarium/serve.py" "<project root>"
 ```
 
 Options: `--demo` plays a demo turn (nothing is recorded), `--replay` replays the last finished turn,
-`--no-open` only starts the server and prints the URL, `--shortcut` puts a shortcut on the desktop that opens
+`--no-open` only starts the server and prints the URL, `--shortcut` puts a shortcut at the project root that opens
 this project's office (Windows, macOS, Linux); it keeps working after plugin updates.
 
 It starts a small local server (127.0.0.1 only) and opens an app window. It prints the URL; give it to

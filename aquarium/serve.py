@@ -1,7 +1,7 @@
 """Opens the aquarium of a project: starts a small local server if needed, then opens a window.
 
   python serve.py [project_dir] [--demo] [--replay]
-  python serve.py [project_dir] --shortcut     desktop shortcut that opens this project's office
+  python serve.py [project_dir] --shortcut     shortcut at the project root that opens this project's office
 
 The page and catalog come from the plugin (web/); scene.json, config.json, furniture/ and data/ come from <project>/.aquarium/.
 One port per project (derived from its path), so two projects can be open at the same time.
@@ -103,8 +103,9 @@ runpy.run_path(str(serve), run_name="__main__")
 '''
 
 
-def make_shortcut(project, desktop=None):
-    """Writes .aquarium/open.py(w) and a desktop shortcut to it. Returns the shortcut path."""
+def make_shortcut(project, folder=None):
+    """Writes .aquarium/open.py(w) and a shortcut to it in folder (default: the project root). Returns the shortcut path."""
+    folder = pathlib.Path(folder) if folder else project
     try:
         title = json.loads((project / ".aquarium" / "scene.json").read_text(encoding="utf-8")).get("title")
     except (OSError, ValueError):
@@ -118,21 +119,19 @@ def make_shortcut(project, desktop=None):
     if windows:
         pythonw = exe.with_name("pythonw.exe")
         env = {**os.environ, "AQ_NAME": f"{name}.lnk", "AQ_EXE": str(pythonw if pythonw.exists() else exe),
-               "AQ_ARGS": f'"{launcher}"', "AQ_DIR": str(project), "AQ_DESKTOP": str(desktop or "")}
+               "AQ_ARGS": f'"{launcher}"', "AQ_DIR": str(project), "AQ_DIR_OUT": str(folder)}
         # values go through the environment, never into the PowerShell text: a title cannot inject a command
-        ps = ("$d = if ($env:AQ_DESKTOP) { $env:AQ_DESKTOP } else { [Environment]::GetFolderPath('Desktop') };"
-              "$s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d $env:AQ_NAME));"
+        ps = ("$s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:AQ_DIR_OUT $env:AQ_NAME));"
               "$s.TargetPath = $env:AQ_EXE; $s.Arguments = $env:AQ_ARGS; $s.WorkingDirectory = $env:AQ_DIR;"
               "$s.Description = 'Aquarium'; $s.Save(); Write-Output $s.FullName")
         out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], env=env,
                              capture_output=True, text=True, check=True)
         return pathlib.Path(out.stdout.strip())
-    desktop = pathlib.Path(desktop) if desktop else next((d for d in (pathlib.Path.home() / "Desktop", pathlib.Path.home()) if d.is_dir()))
     if sys.platform == "darwin":
-        target = desktop / f"{name}.command"
+        target = folder / f"{name}.command"
         target.write_text(f'#!/bin/sh\nexec "{exe}" "{launcher}"\n', encoding="utf-8")
     else:
-        target = desktop / f"{name.replace(' ', '_')}.desktop"
+        target = folder / f"{name.replace(' ', '_')}.desktop"
         target.write_text(f'[Desktop Entry]\nType=Application\nName={name}\nExec="{exe}" "{launcher}"\nTerminal=false\n', encoding="utf-8")
     target.chmod(0o755)
     return target

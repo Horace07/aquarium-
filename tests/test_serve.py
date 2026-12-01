@@ -23,6 +23,7 @@ class Shortcut(unittest.TestCase):
             self.assertTrue(link.exists())
             self.assertEqual(link.parent, desktop)
             self.assertNotIn('"', link.name)  # the title is cleaned for a file name
+            self.assertEqual(serve.make_shortcut(project).parent, project)  # default: the project root
             launcher = next((project / ".aquarium").glob("open.py*"))
             # the launcher finds the newest installed plugin under ~/.claude/plugins/cache and opens this project
             fake = home / ".claude" / "plugins" / "cache" / "m" / "aquarium" / "9.9.9" / "aquarium" / "serve.py"

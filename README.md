@@ -62,7 +62,7 @@ Claude reads the project, proposes an office in a few lines, writes it, checks i
 | `/aquarium` | opens the office of the current project |
 | `/aquarium --demo` | plays a demo turn (nothing is recorded) |
 | `/aquarium --replay` | replays the last finished turn |
-| `/aquarium --shortcut` | puts a desktop shortcut to this project's office |
+| `/aquarium --shortcut` | puts a shortcut to this project's office at the project root |
 | `/aquarium-init` | redesigns the office after the project changed (you are told when it did) |
 
 Requirements: Claude Code, Python 3.8+ (`python` or `python3`), any browser (Edge or Chrome give a clean app

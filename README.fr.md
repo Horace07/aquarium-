@@ -63,7 +63,7 @@ Claude lit le projet, propose un bureau en quelques lignes, l'écrit, le contrô
 | `/aquarium` | ouvre le bureau du projet courant |
 | `/aquarium --demo` | joue un tour de démonstration (rien n'est enregistré) |
 | `/aquarium --replay` | rejoue le dernier tour terminé |
-| `/aquarium --shortcut` | met sur le Bureau un raccourci vers le bureau de ce projet |
+| `/aquarium --shortcut` | met à la racine du projet un raccourci vers son bureau |
 | `/aquarium-init` | reconçoit le bureau quand le projet a changé (vous êtes prévenu quand c'est le cas) |
 
 Prérequis : Claude Code, Python 3.8+ (`python` ou `python3`), un navigateur (Edge ou Chrome donnent une fenêtre
