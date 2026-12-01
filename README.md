@@ -39,7 +39,8 @@ Then, in your project:
 ```
 
 Claude reads the project, proposes an office, writes `.aquarium/scene.json`, checks it and opens it. Later,
-`/aquarium` opens it again (`--demo` for a demo turn, `--replay` for the last turn).
+`/aquarium` opens it again (`--demo` for a demo turn, `--replay` for the last turn), and `/aquarium --shortcut`
+puts a desktop shortcut to this project's office.
 
 Requirements: Claude Code, Python 3.8+ on the PATH (`python` or `python3`), a Chromium browser for the app
 window (any browser works). On Windows, hooks run in Git Bash, as Claude Code does by default.

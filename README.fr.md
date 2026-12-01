@@ -38,7 +38,8 @@ Puis, dans votre projet :
 ```
 
 Claude lit le projet, propose un bureau, écrit `.aquarium/scene.json`, le contrôle et l'ouvre. Ensuite, `/aquarium` le
-rouvre (`--demo` pour un tour de démonstration, `--replay` pour revoir le dernier tour).
+rouvre (`--demo` pour un tour de démonstration, `--replay` pour revoir le dernier tour), et `/aquarium --shortcut`
+met sur le Bureau un raccourci vers le bureau de ce projet.
 
 Prérequis : Claude Code, Python 3.8+ dans le PATH (`python` ou `python3`), un navigateur Chromium pour
 la fenêtre d'application (tout navigateur convient). Sous Windows, les hooks passent par Git Bash, comme
