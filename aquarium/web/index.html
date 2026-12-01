@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aquarium</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cline x1='16' y1='2' x2='16' y2='7' stroke='%23e8714a' stroke-width='2'/%3E%3Ccircle cx='16' cy='3' r='2.5' fill='%23ef9f27'/%3E%3Crect x='3' y='7' width='26' height='22' rx='7' fill='%23e8714a'/%3E%3Crect x='7' y='12' width='18' height='11' rx='3' fill='%232a2520'/%3E%3Ccircle cx='12' cy='17.5' r='2.2' fill='%235dcaa5'/%3E%3Ccircle cx='20' cy='17.5' r='2.2' fill='%235dcaa5'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#1d1b19; --panel:#262320; --line:#3d3832; --txt:#ece7df; --mute:#a39c92; --accent:#ef9f27;
+          --data:#5dcaa5; --atelier:#f0997b; --neutre:#d3cec4; --enquete:#b9b3f0; --ok:#5dcaa5; --ko:#f09595; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui, "Segoe UI", sans-serif; display:flex; flex-direction:column; overflow:hidden; }
+  header { flex:none; padding:8px 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  h1 { font-size:16px; font-weight:500; margin:0; }
+  .sub { color:var(--mute); font-size:12px; }
+  .compteurs { display:flex; gap:12px; margin-left:auto; font-size:12px; color:var(--mute); }
+  .compteurs b { color:var(--txt); font-weight:500; font-size:14px; margin-right:3px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  button { background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:5px 11px; font:inherit; font-size:12.5px; cursor:pointer; }
+  button:hover { border-color:#6b645a; } button.on { border-color:var(--accent); color:var(--accent); }
+  button:focus-visible, [tabindex]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:12px; padding:12px 16px 16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0; }
+  .scene-card { position:relative; min-height:0; padding:6px; display:flex; }
+  #scene { width:100%; height:100%; display:block; background:#2b241d; border-radius:8px; }
+  aside { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  @media (max-width:1000px) { body { overflow:auto; display:block; } main { grid-template-columns:1fr; } #scene { height:auto; } aside { min-height:auto; } }
+
+  /* Récit */
+  #recit-label { display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.08em; color:var(--bg); background:var(--accent); border-radius:6px; padding:2px 7px; }
+  #recit-label.bilan { background:var(--ok); } #recit-label.attente { background:#6b645a; color:var(--txt); }
+  #recit-texte { font-size:15px; line-height:1.45; margin-top:6px; min-height:22px; }
+  #progres { display:flex; gap:4px; margin-top:8px; } #progres i { flex:1; height:4px; border-radius:2px; background:var(--line); }
+  #progres i.fait { background:var(--accent); } #progres i.encours { background:var(--accent); opacity:.5; }
+
+  /* Onglets */
+  .onglets-card { flex:1; min-height:0; display:flex; flex-direction:column; padding:0; }
+  [role=tablist] { display:flex; border-bottom:1px solid var(--line); }
+  [role=tab] { flex:1; border:0; border-radius:0; background:none; color:var(--mute); padding:9px 4px; position:relative; }
+  [role=tab][aria-selected=true] { color:var(--txt); box-shadow:inset 0 -2px 0 var(--accent); }
+  [role=tab] .pastille { position:absolute; top:7px; right:10px; width:7px; height:7px; border-radius:50%; background:var(--accent); display:none; }
+  [role=tab].nouveau .pastille { display:block; }
+  [role=tabpanel] { flex:1; min-height:0; overflow:auto; padding:10px 12px; }
+  [role=tabpanel][hidden] { display:none; }
+
+  /* Scène : noms peints au sol, actif en orange */
+  .sol { font-size:11.5px; font-weight:600; letter-spacing:.06em; transition:fill .3s; }
+  .sol.actif { fill:var(--accent) !important; font-weight:800; }
+  .cible { fill:transparent; cursor:help; }
+  #relecture { position:absolute; top:16px; left:50%; transform:translateX(-50%); display:none; align-items:center; gap:10px;
+               background:#1c1814ee; border:1px solid var(--accent); color:var(--accent); border-radius:20px; padding:4px 6px 4px 14px; font-size:12.5px; }
+  #relecture.on { display:flex; } #relecture button { padding:2px 10px; border-radius:12px; }
+
+  /* Robot */
+  #bot { transition-property:transform; transition-timing-function:ease-in-out; transition-duration:.9s; }
+  #yeux { transition:transform .25s; }
+  .marche #botin { animation:marche .32s ease-in-out infinite; }
+  @keyframes marche { 50% { transform:translateY(-4px) rotate(2deg); } }
+  .secoue { animation:secoue .4s 2; }
+  @keyframes secoue { 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  #glyphe { fill:var(--accent); font-size:18px; text-anchor:middle; font-weight:600; }
+  #bulle-scene { transition:opacity .3s; } #bulle-scene rect { fill:#f6efe2; }
+  #bulle-scene text { fill:#2a2520; font-size:13px; text-anchor:middle; dominant-baseline:central; font-weight:500; }
+  .poussiere { animation:poussiere .6s ease-out forwards; }
+  @keyframes poussiere { to { opacity:0; transform:translateY(-8px) scale(1.8); } }
+  #temoin-son { color:var(--line); font-size:18px; transition:color .15s, transform .15s; }
+  #temoin-son.joue { color:var(--accent); transform:scale(1.35); }
+  /* Tapis roulant du pipeline : chevrons qui avancent (aller) et reviennent (retour) */
+  .defile-aller { animation:aller 1.6s linear infinite; }
+  .defile-retour { animation:retour 1.6s linear infinite; }
+  @keyframes aller { to { transform:translate(35.2px, 17.6px); } }
+  @keyframes retour { to { transform:translate(-35.2px, -17.6px); } }
+  .rouleau { animation:tourne 1.2s linear infinite; }
+  /* Gestes du robot */
+  .outil { opacity:0; transition:opacity .3s; }
+  .geste-lecture .loupe { opacity:1; animation:balaye 1.6s ease-in-out infinite; }
+  @keyframes balaye { 50% { transform:translate(-6px, 3px); } }
+  .geste-ecriture .crayon { opacity:1; animation:gribouille .25s steps(2) infinite; }
+  @keyframes gribouille { to { transform:translate(2px, 2px); } }
+  .geste-attente .jambe-d { animation:tape .45s ease-in-out infinite; }
+  @keyframes tape { 50% { transform:translateY(-3px); } }
+  .marche .outil { opacity:0 !important; }
+  #yeux { transform-box:fill-box; transform-origin:center; }
+  .zzz { opacity:0; fill:#cfc9be; font-size:11px; font-weight:700; }
+  .dort .zzz { opacity:1; animation:flotte 2.4s ease-in-out infinite; }
+  @keyframes flotte { 50% { transform:translate(3px, -5px); opacity:.45; } }
+  .dort #yeux { transform:scaleY(.2) !important; }
+  .dort #botin { transform:translateY(2px) rotate(-6deg); transition:transform .8s; }
+  .sursaut { animation:sursaut .45s ease-out; }
+  @keyframes sursaut { 40% { transform:translateY(-12px); } }
+  /* Paquets de données sur le tapis */
+  .paquet { transition-property:transform; transition-timing-function:linear; }
+  .paquet.arrive > g { animation:pop .45s ease-out forwards; transform-box:fill-box; transform-origin:center; }
+  @keyframes pop { 50% { transform:scale(1.5); } 100% { transform:scale(0); opacity:0; } }
+  /* Jour et nuit selon l'heure réelle */
+  .voile { opacity:0; transition:opacity 2s; pointer-events:none; }
+  .soir .voile { opacity:.10; fill:#7a3d14; } .nuit .voile { opacity:.24; fill:#0b1530; }
+  .vitre { transition:fill 2s; } .soir .vitre { fill:#e3a56b; } .nuit .vitre { fill:#1b2a4a; }
+  .nuit .astre { fill:#ece6cf; } .nuit .etoile { opacity:1; } .etoile { opacity:0; transition:opacity 2s; }
+  .nuit .lumiere { opacity:.3; }
+  /* Relecture pilotable */
+  #rel-barre { position:relative; width:220px; height:8px; background:#3d3832; border-radius:4px; cursor:pointer; }
+  #rel-rempli { height:100%; width:0; background:var(--accent); border-radius:4px; }
+  .rel-marque { position:absolute; top:-4px; width:10px; height:16px; margin-left:-5px; padding:0 !important; border-radius:3px !important; background:#f6efe2; border:0; }
+  .rel-marque:hover { background:var(--accent); }
+  .vitesses { display:flex; gap:2px; } .vitesses button { padding:2px 7px !important; } .vitesses button.on { border-color:var(--accent); color:var(--accent); }
+  #transpalette .roue { animation:tourne .6s linear infinite; } #transpalette.arret .roue { animation-play-state:paused; }
+  @keyframes defile { 50% { opacity:.25; } }
+
+  /* Animations par pôle : classe a-<pôle> sur la scène quand l'agent y travaille */
+  .anim { transform-box:fill-box; transform-origin:center; }
+  /* Classes d'animation des meubles (contrat du catalogue, docs/SPEC.md section 5) : actives quand l'agent est au poste */
+  [class^="a-"], [class*=" a-"] { transform-box:fill-box; transform-origin:center; }
+  .st-on .a-blink { animation:led .35s steps(2) infinite; } @keyframes led { to { fill:#5dcaa5; } }
+  .a-slide { transition:transform .5s; } .st-on .a-slide { transform:translate(-6px, 6px); }
+  .st-on .a-type { animation:ecrit 1.2s steps(6) infinite; transform-origin:left center; } @keyframes ecrit { from { transform:scaleX(.1); } }
+  .st-on .a-spin { animation:tourne 1.2s linear infinite; } @keyframes tourne { to { transform:rotate(360deg); } }
+  .a-spark { opacity:0; } .st-on .a-spark { animation:etincelle .5s ease-out infinite; }
+  @keyframes etincelle { 0% { opacity:1; transform:translate(0,0); } 100% { opacity:0; transform:translate(10px,-14px); } }
+  .a-grow { transform-origin:bottom center; } .st-on .a-grow { animation:pousse .9s ease-in-out infinite alternate; } @keyframes pousse { from { transform:scaleY(.3); } }
+  .st-on .a-march { animation:fourmis 1s linear infinite; } @keyframes fourmis { to { stroke-dashoffset:-22; } }
+  .a-glow { opacity:0; transition:opacity .4s; } .st-on .a-glow { opacity:.35; }
+  .st-on .a-tap { animation:frappe .35s steps(2) infinite; } @keyframes frappe { to { transform:translateY(-3px); } }
+  .st-on .a-bounce { animation:rebond .7s ease-in-out infinite; } @keyframes rebond { 50% { transform:translateY(-6px); } }
+  .a-steam { opacity:0; } .st-on .a-steam { animation:vapeur 1.6s ease-out infinite; }
+  @keyframes vapeur { 0%{opacity:0; transform:translateY(0)} 30%{opacity:.8} 100%{opacity:0; transform:translateY(-16px)} }
+  /* Mini-agents */
+  .aide { transition-property:transform; transition-timing-function:ease-in-out; }
+  .aide.marche .aide-in { animation:marche .3s ease-in-out infinite; }
+  .aide.repos { opacity:.55; } .aide.repos .aide-in { transform:translateY(2px) rotate(-5deg); }
+  .aide-glyphe { fill:var(--accent); font-size:13px; text-anchor:middle; font-weight:600; }
+  .aide-nom { fill:#f6efe2; font-size:9.5px; font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#1c1510; stroke-width:2px; }
+  .aide-surplus { fill:#f6efe2; font-size:13px; font-weight:700; }
+  .reduit .aide { transition:none !important; }
+  /* Murs peints par le moteur */
+  .st-on .feu-rouge { animation:clignote .8s steps(2) infinite; } @keyframes clignote { to { fill:#4a1c1c; } }
+  .feu-vert-on { opacity:0; transition:opacity .4s; } .feu-ok .feu-vert-on { opacity:1; }
+  .st-on #mini-cartes polygon { animation:vacille .7s infinite alternate; } @keyframes vacille { to { opacity:.45; } }
+  .zz { animation:vacille 1.2s ease-in-out infinite alternate; }
+  #fleau { transition:transform .9s cubic-bezier(.3,1.6,.5,1); }
+  .poids { opacity:0; transition:opacity .4s; } .poids.on { opacity:1; }
+  #lettre { opacity:0; } #lettre.tombe { animation:tombe 1s ease-in; }
+  @keyframes tombe { 0%{opacity:1; transform:translateY(-44px) rotate(-8deg)} 70%{opacity:1; transform:translateY(0) rotate(0)} 100%{opacity:0; transform:translateY(4px)} }
+  #drapeau { transition:transform .5s cubic-bezier(.3,1.6,.5,1); } #drapeau.leve { transform:rotate(-80deg); }
+  #mini-tableau { cursor:pointer; } #mini-tableau:hover > polygon:first-child { stroke:var(--accent); stroke-width:3; }
+  /* « Animations réduites » : choix fait dans la page (bouton), pas imposé par le réglage Windows */
+  .reduit #bot, .reduit #fleau, .reduit #drapeau, .reduit .a-slide { transition:none !important; }
+  .reduit #scene *, .reduit .carte.nouvelle { animation:none !important; }
+  /* Noms écrits sur les meubles, pastilles numérotées du pipeline */
+  .nom { fill:#f6efe2; font-weight:700; letter-spacing:.05em; text-anchor:middle; dominant-baseline:central;
+         paint-order:stroke; stroke:#1c1510; stroke-width:2.2px; stroke-opacity:.75; transition:fill .3s; pointer-events:none; }
+  .nom.actif { fill:var(--accent); }
+  .badge { fill:#1c1814; stroke:#f0c48a; stroke-width:1.5; }
+  .badge-n { fill:#f0c48a; font-size:10px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+
+  /* Onglet enquête */
+  #enquete { position:relative; min-height:180px; border-radius:8px; padding:12px 10px 8px;
+             background:#b07f50 radial-gradient(#9c6d42 1px, transparent 1.5px) 0 0/9px 9px; border:5px solid #6b4a2e; }
+  #cordes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .ticket { position:relative; margin:0 auto; max-width:85%; background:#f3ead8; color:#2a2520; padding:6px 10px; text-align:center; box-shadow:0 2px 4px rgba(0,0,0,.35); font-size:13px; }
+  .ticket small { display:block; color:#6b5b4a; font-size:10.5px; letter-spacing:.04em; }
+  .cartes { position:relative; display:flex; flex-wrap:wrap; gap:14px 10px; justify-content:center; margin-top:22px; }
+  .carte { position:relative; width:140px; background:#fff1a8; color:#3a2d1c; padding:10px 8px 6px; font-size:12px; line-height:1.35; box-shadow:0 2px 4px rgba(0,0,0,.35); transform:rotate(var(--r)); }
+  .carte .h { display:block; color:#8a7652; font-size:10.5px; margin-top:3px; }
+  .ticket::before, .carte::before { content:""; position:absolute; top:-5px; left:50%; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:#d9453c; box-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .carte.nouvelle { animation:epingle .55s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes epingle { from { opacity:0; transform:translateY(-26px) scale(1.15) rotate(var(--r)); } }
+  .sources { position:relative; margin-top:12px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:11.5px; color:#2a2520; }
+  .sources span.chip { background:rgba(243,234,216,.85); border-radius:10px; padding:0 7px; }
+  .vide { position:relative; color:#3a2d1c; text-align:center; padding:30px 8px; font-size:13px; }
+
+  /* Onglet contrôle */
+  .nr-ligne { display:flex; gap:8px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .nr-ligne b { font-weight:500; min-width:52px; color:var(--mute); } .nr-ligne span { flex:1; }
+  #nr-verdict { margin-top:10px; padding:8px 10px; border-radius:8px; font-size:13.5px; background:var(--bg); color:var(--mute); }
+  #nr-verdict.ok { color:var(--ok); border:1px solid var(--ok); } #nr-verdict.ecart { color:var(--ko); border:1px solid var(--ko); }
+
+  /* Onglets historique et actions */
+  #tours { list-style:none; margin:0; padding:0; }
+  #tours li { padding:8px 0; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr auto; gap:2px 10px; }
+  #tours .quand { color:var(--mute); font-size:11.5px; font-variant-numeric:tabular-nums; }
+  #tours .quoi { grid-column:1; font-size:12.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  #tours button { grid-column:2; grid-row:1 / span 2; align-self:center; }
+  .vide2 { color:var(--mute); font-size:12.5px; }
+  #fil { list-style:none; margin:0; padding:0; font-size:12.5px; }
+  #fil li { padding:3px 0; border-bottom:1px solid var(--line); }
+  #fil .h { color:var(--mute); margin-right:8px; font-variant-numeric:tabular-nums; }
+  #fil .ko { color:var(--ko); } #fil .eq { color:var(--enquete); } #fil .rc { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span id="titre"></span> <span class="sub" data-t="sous_titre"></span></h1>
+    <div class="sub" id="etat" data-t="etat_init"></div>
+  </div>
+  <div class="compteurs" data-t-aria="compteurs">
+    <span><b id="c-base">0</b><span data-t="c_base"></span></span><span><b id="c-ecr">0</b><span data-t="c_ecr"></span></span><span><b id="c-porte">0</b><span data-t="c_porte"></span></span>
+  </div>
+  <button id="btn-demo" data-t="demo"></button>
+  <button id="btn-anim" aria-pressed="true"></button>
+  <button id="btn-son" aria-pressed="false"></button>
+  <span id="temoin-son" aria-hidden="true">♪</span>
+</header>
+<main>
+  <section class="card scene-card">
+    <div class="sr" id="bulle" aria-live="polite"></div>
+    <div id="relecture" role="status"><span id="relecture-txt"></span>
+      <div id="rel-barre" data-t-title="rel_barre"><div id="rel-rempli"></div></div>
+      <span class="vitesses" role="group" data-t-aria="vitesse"><button data-v="1" class="on">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></span>
+      <button id="btn-stop" data-t="retour_direct"></button></div>
+    <svg id="scene" viewBox="40 0 900 600" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t-scene">
+      <title id="t-scene" data-t="scene"></title>
+    </svg>
+  </section>
+  <aside>
+    <section class="card">
+      <span id="recit-label" class="attente"></span>
+      <div id="recit-texte" aria-live="polite"></div>
+      <div id="progres"></div>
+    </section>
+    <section class="card onglets-card">
+      <div role="tablist" data-t-aria="panneaux">
+        <button role="tab" id="t-enquete" aria-controls="p-enquete" aria-selected="true"><span data-t="tab_enquete"></span><span class="pastille"></span></button>
+        <button role="tab" id="t-controle" aria-controls="p-controle" aria-selected="false" tabindex="-1"><span data-t="tab_controle"></span><span class="pastille"></span></button>
+        <button role="tab" id="t-historique" aria-controls="p-historique" aria-selected="false" tabindex="-1"><span data-t="tab_historique"></span><span class="pastille"></span></button>
+        <button role="tab" id="t-actions" aria-controls="p-actions" aria-selected="false" tabindex="-1"><span data-t="tab_actions"></span></button>
+      </div>
+      <div role="tabpanel" id="p-enquete" aria-labelledby="t-enquete">
+        <div id="enquete" tabindex="-1"><svg id="cordes" aria-hidden="true"></svg>
+          <div class="vide" id="enquete-vide" data-t="enquete_vide"></div></div>
+      </div>
+      <div role="tabpanel" id="p-controle" aria-labelledby="t-controle" hidden>
+        <div class="nr-ligne"><b data-t="avant"></b><span id="nr-avant"></span></div>
+        <div class="nr-ligne"><b data-t="apres"></b><span id="nr-apres"></span></div>
+        <div id="nr-verdict"></div>
+      </div>
+      <div role="tabpanel" id="p-historique" aria-labelledby="t-historique" hidden><ul id="tours"></ul></div>
+      <div role="tabpanel" id="p-actions" aria-labelledby="t-actions" hidden><ul id="fil"></ul></div>
+    </section>
+  </aside>
+</main>
+<script type="module">
+/* ========== Scène du projet (.aquarium/scene.json, écrite par /aquarium-init ; à défaut config.json v0.1) et textes EN / FR ========== */
+const DEFAUT = { version: 2, lang: "en", title: "Agent office", user: "you", stations: [
+  { id: "files", label: "DATA", role: "source", furniture: "cabinet", desc: "Data files" },
+  { id: "code", label: "CODE", role: "workshop", furniture: "screen_code" }, { id: "build", label: "BUILD", role: "workshop", furniture: "workbench_gears" }] };
+const lire = async f => { const r = await fetch(`${f}?ts=${Date.now()}`, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
+// config.json v0.1 (sources / workshops / labels) converti en scène v2
+const KIND_V1 = { code: "screen_code", gears: "workbench_gears", chart: "screen_chart" };
+const depuisV1 = c => c.version === 2 ? c : { ...c, version: 2, stations: [
+  ...(c.sources || []).map(s => ({ ...s, role: "source", furniture: "cabinet" })),
+  ...(c.workshops || []).map(w => ({ ...w, role: "workshop", furniture: KIND_V1[w.kind] || "screen_code" })),
+  ...Object.entries(c.labels || {}).map(([id, o]) => ({ id, role: "fixed", label: o.label, desc: o.desc }))] };
+const CFG = location.protocol === "file:" ? DEFAUT : await lire("scene.json").catch(() => lire("config.json").then(depuisV1)).catch(() => DEFAUT);
+const CATALOG = location.protocol === "file:" ? {} : await lire("catalog/index.json").catch(() => ({}));
+const I18N = {
+  en: { sous_titre: "· the agent's office", etat_init: "Waiting for the first events…", compteurs: "Today's counters", c_base: "source reads", c_ecr: "writes",
+    c_porte: "go-aheads awaited", demo: "Watch the demo", anim_on: "Animations: full", anim_off: "Animations: reduced", son_on: "Sound: on", son_off: "Sound: off",
+    rel_barre: "Click to move forward or back; marks are the steps", vitesse: "Speed", retour_direct: "Back to live", scene: "The office follows the agent's pipeline",
+    panneaux: "Panels", tab_enquete: "Investigation", tab_controle: "Check", tab_historique: "History", tab_actions: "Actions",
+    enquete_vide: "No investigation yet. The board fills up when the agent pins a verified fact.", avant: "Before", apres: "After", pas_pese: "not weighed yet",
+    nr_attente: "The scale waits for a reference measure.", nr_ref: "Reference weighed, waiting for the run.", nr_ok: "Balanced: ", nr_ecart: "Gap: ",
+    attente: "WAITING", agent_attend: "The agent is waiting for a request.", attend_vous: "I'm waiting for your answer or your go-ahead.",
+    etape: "STEP", etape_min: "Step", bilan: "TURN SUMMARY", bilan_fil: "Turn summary written", nouvelle_enquete: "New investigation: ", enquete_ouverte: "Investigation opened: ",
+    enquete_jour: "Today's investigation", epingle: "I pin: ", epingle_fil: "Pinned: ", controle: "Check", demande: "NEW REQUEST",
+    demande_txt: u => `${u} wrote: I read the request and prepare a plan.`, coince: "Something's stuck, I try another way", refuse: "Action denied, I do it differently",
+    refuse_fil: "Action denied", cafe: "It's computing, I grab a coffee", demo_etat: "Demo (nothing is recorded)", relecture_etat: "Replay of a past turn",
+    projet: "Project: ", dernier: "last event ", aucun_tour: "No finished turn yet.", sans_resume: "Turn without summary", rejouer: "Replay",
+    relecture_du: (d, h) => `Replay of ${d} at ${h}`, relecture_dernier: h => `Replay of the last turn (${h})`, actions: "actions", min: "min",
+    sources_vues: "Sources consulted: ", aucune: "none yet", ticket: "TICKET", demo_titre: "Demo · nothing is recorded", relecture: "Replay",
+    fichier: "Opened as a plain file: no live view or history", fichier_txt: "To see the live view and history, open the aquarium with /aquarium in Claude Code. Only the demo works here.",
+    balance: { avant: "I weigh the reference", apres: "I weigh again after the run", ok: "Balanced, no regression", ecart: "Gap detected" },
+    sources_mur: "DATA SOURCES", transpalette: "The pallet truck makes its round", tableau: "Investigation board: verified facts linked to the ticket",
+    ouvrir_tableau: "Open the investigation board", source: "Source", aide: "helper",
+    aide_arrive: n => `${n} joins the team`, aide_fin: n => `${n} is done`,
+    st: { inbox: ["Inbox", "INBOX", "Requests arrive here"], archive: ["Archives", "ARCHIVES", "Past work and the web: where the agent looks for what exists"],
+      check: ["Check", "CHECK", "Analysis and non-regression: before / after"], docs: ["Writing", "WRITING", "Docs, notes, every written file"],
+      ship: ["Delivery", "DELIVERY", "Git: branch, commit, push"], plan: ["Plan", "PLAN", "Thinking table: the agent lays out its plan"],
+      coffee: ["Coffee", "COFFEE", "Break during a long run"], desk: ["Agent's desk", "DESK", "Rest between two requests"],
+      light: ["Go-ahead", "GO-AHEAD", "The agent waits for your answer or an action reserved to you"], board: ["Investigation board", "BOARD", "Verified facts linked to the ticket (click to open)"] },
+    demo_ev: { prompt: "A new request arrives", lire: "I read the request", e1: "Read the request and find what exists", archive: "I look for past work",
+      e2: "Go up to the data sources", envoi: "I send a helper to the sources", src: s => `I consult ${s}`, fait1: "The report table has not been reloaded for 3 weeks", fait2: "The source counts are right: the gap comes from loading",
+      e3: "Change what needs changing", ate: s => `I work at ${s}`, ref: "Reference volumes taken", attente: "I'm waiting for your go-ahead", e4: "Check the non-regression",
+      apres: "Volumes taken after the run", ok: "same volumes, no regression", e5: "Document and prepare the delivery", docs: "I write the project notes",
+      ship: "I prepare the delivery", plan: "I re-read the plan", enquete: "Demo: an indicator stuck at 0",
+      bilan: "Demo: diagnosis end to end, fix done, check without regression, delivery prepared. The push is left to you.", stop: "Back to my desk" } },
+  fr: { sous_titre: "· le bureau de l'agent", etat_init: "En attente des premiers événements…", compteurs: "Compteurs du jour", c_base: "accès aux sources", c_ecr: "écritures",
+    c_porte: "feux verts attendus", demo: "Voir la démo", anim_on: "Animations : complètes", anim_off: "Animations : réduites", son_on: "Son : activé", son_off: "Son : coupé",
+    rel_barre: "Cliquer pour avancer ou reculer ; les repères sont les étapes", vitesse: "Vitesse", retour_direct: "Revenir au direct", scene: "Le bureau suit le pipeline de l'agent",
+    panneaux: "Panneaux", tab_enquete: "Enquête", tab_controle: "Contrôle", tab_historique: "Historique", tab_actions: "Actions",
+    enquete_vide: "Pas d'enquête en cours. Le tableau se remplit quand l'agent épingle un fait vérifié.", avant: "Avant", apres: "Après", pas_pese: "pas encore pesé",
+    nr_attente: "La balance attend une mesure de référence.", nr_ref: "Référence pesée, en attente du run.", nr_ok: "Équilibre : ", nr_ecart: "Écart : ",
+    attente: "EN ATTENTE", agent_attend: "L'agent attend une demande.", attend_vous: "J'attends votre réponse ou votre feu vert.",
+    etape: "ÉTAPE", etape_min: "Étape", bilan: "RÉSUMÉ DU TOUR", bilan_fil: "Résumé du tour écrit", nouvelle_enquete: "Nouvelle enquête : ", enquete_ouverte: "Enquête ouverte : ",
+    enquete_jour: "Enquête du jour", epingle: "J'épingle : ", epingle_fil: "Épinglé : ", controle: "Contrôle", demande: "NOUVELLE DEMANDE",
+    demande_txt: u => `${u} a écrit : je lis la demande et je prépare un plan.`, coince: "Ça coince, je reprends autrement", refuse: "Action refusée, je fais autrement",
+    refuse_fil: "Action refusée", cafe: "Ça calcule, je prends un café", demo_etat: "Démonstration (rien n'est enregistré)", relecture_etat: "Relecture d'un tour passé",
+    projet: "Projet : ", dernier: "dernier événement ", aucun_tour: "Aucun tour terminé pour l'instant.", sans_resume: "Tour sans résumé", rejouer: "Rejouer",
+    relecture_du: (d, h) => `Relecture du ${d} à ${h}`, relecture_dernier: h => `Relecture du dernier tour (${h})`, actions: "actions", min: "min",
+    sources_vues: "Sources consultées : ", aucune: "aucune pour l'instant", ticket: "TICKET", demo_titre: "Démonstration · rien n'est enregistré", relecture: "Relecture",
+    fichier: "Ouvert comme simple fichier : pas de direct ni d'historique", fichier_txt: "Pour voir le direct et l'historique, ouvrez l'aquarium avec /aquarium dans Claude Code. Ici, seule la démo fonctionne.",
+    balance: { avant: "Je pèse la référence", apres: "Je repèse après le run", ok: "Équilibre, pas de régression", ecart: "Écart détecté" },
+    sources_mur: "SOURCES DE DONNÉES", transpalette: "Le transpalette fait sa tournée", tableau: "Tableau d'enquête : faits vérifiés reliés au ticket",
+    ouvrir_tableau: "Ouvrir le tableau d'enquête", source: "Source", aide: "assistant",
+    aide_arrive: n => `${n} rejoint l'équipe`, aide_fin: n => `${n} a fini`,
+    st: { inbox: ["Boîte aux lettres", "DEMANDES", "Les demandes arrivent ici"], archive: ["Archives", "ARCHIVES", "Travaux passés et web : l'agent y cherche l'existant"],
+      check: ["Contrôle", "CONTRÔLE", "Analyse et non-régression : avant / après"], docs: ["Rédaction", "RÉDACTION", "Docs, notes, tous les fichiers écrits"],
+      ship: ["Livraison", "LIVRAISON", "Git : branche, commit, push"], plan: ["Plan", "PLAN", "Table de réflexion : l'agent y pose son plan"],
+      coffee: ["Café", "CAFÉ", "Pause pendant un calcul long"], desk: ["Bureau de l'agent", "BUREAU", "Repos entre deux demandes"],
+      light: ["Feu vert", "FEU VERT", "L'agent attend votre réponse ou une action qui vous est réservée"], board: ["Tableau d'enquête", "ENQUÊTE", "Faits vérifiés reliés au ticket (cliquer pour l'ouvrir)"] },
+    demo_ev: { prompt: "Une nouvelle demande arrive", lire: "Je lis la demande", e1: "Lire la demande et retrouver l'existant", archive: "Je cherche dans les travaux passés",
+      e2: "Remonter aux sources de données", envoi: "J'envoie un assistant aux sources", src: s => `Je consulte ${s}`, fait1: "La table du rapport n'est plus rechargée depuis 3 semaines", fait2: "Les sources comptent juste : l'écart vient du chargement",
+      e3: "Modifier ce qu'il faut", ate: s => `Je travaille à ${s}`, ref: "Volumes de référence relevés", attente: "J'attends votre feu vert", e4: "Vérifier la non-régression",
+      apres: "Volumes relevés après le run", ok: "mêmes volumes, aucune régression", e5: "Documenter et préparer la livraison", docs: "Je rédige les notes du projet",
+      ship: "Je prépare la livraison", plan: "Je relis le plan", enquete: "Démo : un indicateur bloqué à 0",
+      bilan: "Démo : diagnostic de bout en bout, correction faite, contrôle sans régression, livraison préparée. Le push vous revient.", stop: "Je retourne à mon bureau" } },
+};
+const L = I18N[CFG.lang] || I18N.en;
+document.documentElement.lang = I18N[CFG.lang] ? CFG.lang : "en";
+document.title = CFG.title || DEFAUT.title;
+document.getElementById("titre").textContent = document.title;
+document.querySelectorAll("[data-t]").forEach(e => { e.textContent = L[e.dataset.t]; });
+document.querySelectorAll("[data-t-aria]").forEach(e => e.setAttribute("aria-label", L[e.dataset.tAria]));
+document.querySelectorAll("[data-t-title]").forEach(e => { e.title = L[e.dataset.tTitle]; });
+document.getElementById("nr-avant").textContent = document.getElementById("nr-apres").textContent = L.pas_pese;
+document.getElementById("recit-label").textContent = L.attente; document.getElementById("recit-texte").textContent = L.agent_attend;
+document.getElementById("nr-verdict").textContent = L.nr_attente;
+const USER = CFG.user || DEFAUT.user;
+
+/* ========== Géométrie isométrique : pièce de GX x 10 cases, (gx, gy) au sol, z en pixels ========== */
+const TW = 64, TH = 32, OX = 388, OY = 170, WH = 150, GY = 10, NS = "http://www.w3.org/2000/svg";
+const scene = document.getElementById("scene");
+const P = (gx, gy, z = 0) => [OX + (gx - gy) * TW / 2, OY + (gx + gy) * TH / 2 - z];
+const pts = a => a.map(p => p.join(",")).join(" ");
+function el(tag, attrs, parent = scene) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+const poly = (points, fill, parent, extra = {}) => el("polygon", { points: pts(points), fill, ...extra }, parent);
+const ligne = (a, b, stroke, w, parent, extra = {}) => el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke, "stroke-width": w, "stroke-linecap": "round", ...extra }, parent);
+const rect = (x1, y1, x2, y2) => [P(x1, y1), P(x2, y1), P(x2, y2), P(x1, y2)];
+function teinte(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))); return "#" + c.map(v => v.toString(16).padStart(2, "0")).join(""); }
+function boite(g, gx, gy, w, d, h, coul, z0 = 0) {
+  poly([P(gx, gy + d, z0), P(gx + w, gy + d, z0), P(gx + w, gy + d, z0 + h), P(gx, gy + d, z0 + h)], teinte(coul, -0.15), g);
+  poly([P(gx + w, gy, z0), P(gx + w, gy + d, z0), P(gx + w, gy + d, z0 + h), P(gx + w, gy, z0 + h)], teinte(coul, -0.35), g);
+  poly([P(gx, gy, z0 + h), P(gx + w, gy, z0 + h), P(gx + w, gy + d, z0 + h), P(gx, gy + d, z0 + h)], teinte(coul, 0.12), g);
+}
+// Thèmes : couleurs de la pièce par métier ; « palette » de la scène (floor, wall) les remplace
+const THEMES = {
+  data: { sol: "#5a4632", joint: "#4e3c2b", murG: "#43362a", murF: "#3a2f25", hautG: "#5a4a3a", hautF: "#4e4033", fond: "#2b241d" },
+  tech: { sol: "#3b4452", joint: "#343c48", murG: "#323a47", murF: "#2a313c", hautG: "#4a5566", hautF: "#414b5a", fond: "#1f242c" },
+  plateau: { sol: "#4d5a58", joint: "#45514f", murG: "#6b5f52", murF: "#5e5347", hautG: "#7d7062", hautF: "#706457", fond: "#262a29" },
+  support: { sol: "#4a5a4a", joint: "#425142", murG: "#3f4c5c", murF: "#36414f", hautG: "#55647a", hautF: "#4b586b", fond: "#232823" },
+};
+const THEME = { ...(THEMES[CFG.theme] || THEMES.data) };
+{ const hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null, pal = CFG.palette || {};
+  if (hex(pal.floor)) Object.assign(THEME, { sol: pal.floor, joint: teinte(pal.floor, -0.13) });
+  if (hex(pal.wall)) Object.assign(THEME, { murF: pal.wall, murG: teinte(pal.wall, 0.12), hautF: teinte(pal.wall, 0.25), hautG: teinte(pal.wall, 0.35) }); }
+scene.style.background = THEME.fond;
+const murFond = (gx1, gx2, z1, z2) => [P(gx1, 0, z1), P(gx2, 0, z1), P(gx2, 0, z2), P(gx1, 0, z2)];
+const murGauche = (gy1, gy2, z1, z2) => [P(0, gy1, z1), P(0, gy2, z1), P(0, gy2, z2), P(0, gy1, z2)];
+
+/* ========== Postes : la scène dit quoi, le moteur dit où ========== */
+const COUL = { pipe: "#f0c48a", data: "#7fd9b8", neutre: "#cfc9be", enquete: "#c4bef5" };
+const PALETTE = ["#3d7a68", "#8a5a44", "#7a6a3f", "#3f5f8a", "#4f7a3f", "#6a4a6a", "#5a6a8a", "#8a6a3f"];
+const ID = /^[a-z0-9_-]{1,32}$/;
+// Postes fixes : meuble par défaut, place au sol (at), place de l'agent (spot). archive va dans la rangée du fond.
+// light et board sont peints sur les murs par le moteur (pas de meuble). desk et plan ne se retirent pas.
+const FIXES = {
+  inbox: { furniture: "mailbox", at: [0.5, 5.9], spot: [1.5, 5.4] }, archive: { furniture: "archive_boxes", fond: true },
+  check: { furniture: "scale", at: [14.0, 6.6], spot: [14.8, 6.0] }, docs: { furniture: "writing_desk", at: [11.4, 6.6], spot: [12.3, 6.0] },
+  ship: { furniture: "delivery_cabinet", at: [9.4, 6.7], spot: [9.75, 6.0] }, plan: { furniture: "plan_table", at: [5.9, 6.5], spot: [6.9, 6.1], requis: true },
+  coffee: { furniture: "coffee_machine", at: [4.4, 6.6], spot: [4.75, 6.0] }, desk: { furniture: "agent_desk", at: [2.2, 8.4], spot: [3.0, 7.6], requis: true },
+  light: { mur: true, spot: [0.9, 7.2], foot: [0, 6.9, 0.3, 1.0] }, board: { mur: true },
+};
+const DEF_ROLE = { source: "cabinet", workshop: "screen_code" };
+const avertir = [];   // postes qui n'ont pas trouvé place (affiché dans l'en-tête)
+const fixe = Object.fromEntries((CFG.stations || []).filter(s => s.role === "fixed" && FIXES[s.id]).map(s => [s.id, s]));
+const actif = id => FIXES[id].requis || (fixe[id] || {}).enabled !== false;
+const st = id => { const [nom, lab, desc] = L.st[id], o = fixe[id] || {}; return { nom: o.label || nom, txt: String(o.label || lab).toUpperCase(), desc: o.desc || desc }; };
+const pris = new Set(Object.keys(FIXES));   // ids déjà pris (postes fixes, puis postes de la scène)
+const choisis = role => (CFG.stations || []).filter(s => s.role === role && ID.test(String(s.id)) && !pris.has(s.id) && pris.add(s.id))
+  .map(s => ({ ...s, label: String(s.label || s.id).toUpperCase().slice(0, 14) }));
+const SRC = choisis("source").map((s, i) => ({ ...s, color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : PALETTE[i % PALETTE.length] }));
+const ATE = choisis("workshop");
+
+// Meuble : du catalogue, ou dessiné pour le projet (« custom:<nom> », servi depuis .aquarium/furniture/)
+const OK_TAGS = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title"]);
+function nettoyer(n) {   // défense en profondeur : validate.py a déjà nettoyé les meubles dessinés
+  [...n.children].forEach(c => { if (OK_TAGS.has(c.localName.toLowerCase())) nettoyer(c); else c.remove(); });
+  [...n.attributes].forEach(a => { const k = a.name.toLowerCase();
+    if (k.startsWith("on") || k.includes("href") || /url\(\s*['"]?(?!#)|expression|@import|javascript:/i.test(a.value)) n.removeAttribute(a.name); });
+}
+async function chargerMeuble(f) {
+  const custom = /^custom:([a-z0-9_-]{1,40})$/.exec(f || ""), url = custom ? `furniture/${custom[1]}.svg` : `catalog/${f}.svg`;
+  if (!custom && !CATALOG[f]) return null;
+  try { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) return null;
+    const svg = new DOMParser().parseFromString(await r.text(), "image/svg+xml").documentElement;
+    if (svg.localName !== "svg") return null; nettoyer(svg);
+    const n = v => Math.min(Math.max(parseFloat(v) || 0, 0.3), 2.5);
+    const meta = custom ? { w: n(svg.getAttribute("data-w")), d: n(svg.getAttribute("data-d")), h: 100, sound: null, tint: null, label: null, badge: null } : CATALOG[f];
+    return { svg, meta };
+  } catch { return null; }
+}
+// repli : meuble inconnu ou dessin refusé -> meuble par défaut du rôle (spec, section 6)
+const meubleDe = async (s, role) => (await chargerMeuble(s.furniture)) || chargerMeuble(DEF_ROLE[role] || FIXES[s.id]?.furniture);
+
+// Rangée du fond : archives, puis sources (armoires), puis ateliers. Pas d'un meuble = sa largeur + un écart,
+// réglé pour redonner la disposition de la v0.1 (sources tous les 1,0 ; ateliers tous les 2,4 à partir de 9,2).
+const FOND = [];
+if (actif("archive")) FOND.push({ id: "archive", role: "fixed", ...(fixe.archive || {}), furniture: (fixe.archive || {}).furniture || "archive_boxes" });
+FOND.push(...SRC.map(s => ({ ...s, role: "source" })), ...ATE.map(s => ({ ...s, role: "workshop" })));
+const MEUBLES = await Promise.all(FOND.map(s => meubleDe(s, s.role)));
+const FRONT = Object.keys(FIXES).filter(id => FIXES[id].at && actif(id));
+const MEUBLES_FRONT = await Promise.all(FRONT.map(id => meubleDe({ id, furniture: (fixe[id] || {}).furniture || FIXES[id].furniture }, "fixed")));
+const GXMAX = 22;
+let curseur = 0.4, prec = null;
+const PLACES = [];
+FOND.forEach((s, i) => {
+  const m = MEUBLES[i]; if (!m) return;
+  const { w, d } = m.meta;
+  if (s.role === "workshop" && prec !== "workshop") curseur = Math.max(curseur + 0.35, ATE.length * 2.4 + 9.2 <= 16.2 ? 9.2 : 0);
+  if (curseur + w > GXMAX - 0.2) { avertir.push(s.label || s.id); return; }
+  PLACES.push({ s, m, at: [curseur, s.role === "workshop" ? 0.6 : 0.4] });
+  curseur += s.role === "source" ? Math.max(w + 0.15, 1.0) : s.role === "workshop" ? Math.max(w + 0.4, 2.4) : w + 0.65;
+  prec = s.role;
+});
+const finFond = PLACES.length ? Math.max(...PLACES.map(p => p.at[0] + p.m.meta.w)) : 0;
+const GX = Math.min(GXMAX, Math.max(16, Math.ceil(finFond + 0.2)));
+FRONT.forEach((id, i) => { if (MEUBLES_FRONT[i]) PLACES.push({ s: { id, role: "fixed" }, m: MEUBLES_FRONT[i], at: FIXES[id].at, spot: FIXES[id].spot }); });
+{ // le cadre suit la largeur de la pièce
+  const x0 = P(0, GY)[0] - 30, x1 = P(GX, 0)[0] + 30, y1 = P(GX, GY)[1] + 30;
+  scene.setAttribute("viewBox", `${x0} 0 ${x1 - x0} ${y1}`);
+}
+const VB = scene.viewBox.baseVal;
+// tableau d'enquête au mur du fond : au-dessus des ateliers, jamais sur le haut des armoires (BX = décalage depuis la v0.1)
+const finSources = Math.max(0, ...PLACES.filter(p => p.s.role === "source").map(p => p.at[0] + p.m.meta.w));
+const BX = Math.min(Math.max(0, finSources + 0.3 - 9.1), GX - 0.4 - 13.5);
+
+// Pastilles du pipeline : demande, archives, sources (une pour le groupe), chaque atelier, contrôle, rédaction, livraison
+const NUM = {}; { let k = 0; const ok = id => PLACES.some(p => p.s.id === id);
+  ["inbox", "archive"].forEach(id => { if (ok(id)) NUM[id] = ++k; });
+  if (SRC.some(s => ok(s.id))) NUM.$sources = ++k;
+  ATE.forEach(s => { if (ok(s.id)) NUM[s.id] = ++k; });
+  ["check", "docs", "ship"].forEach(id => { if (ok(id)) NUM[id] = ++k; }); }
+
+/* ========== Pièce : sol, murs, allée du pipeline ========== */
+const decor = el("g", {});
+poly(rect(0, 0, GX, GY), THEME.sol, decor);
+for (let i = 1; i < GX; i++) ligne(P(i, 0), P(i, GY), THEME.joint, 1, decor);
+for (let i = 1; i < GY; i++) ligne(P(0, i), P(GX, i), THEME.joint, 1, decor);
+poly([P(0, GY), P(0, 0), P(0, 0, WH), P(0, GY, WH)], THEME.murG, decor);
+poly([P(0, 0), P(GX, 0), P(GX, 0, WH), P(0, 0, WH)], THEME.murF, decor);
+poly([P(0, GY, WH), P(0, 0, WH), P(0, 0, WH + 10), P(0, GY, WH + 10)], THEME.hautG, decor);
+poly([P(0, 0, WH), P(GX, 0, WH), P(GX, 0, WH + 10), P(0, 0, WH + 10)], THEME.hautF, decor);
+// Tapis roulant du pipeline, posé sur l'allée : voie « aller » (demande → sources → ateliers)
+// et voie « retour » (contrôle → rédaction → livraison). L'agent marche dessus.
+const ZT = 6, T0 = 0.4, T1 = GX - 0.3, Y0 = 4.35, Y1 = 5.65;
+poly([P(T0, Y1), P(T1, Y1), P(T1, Y1, ZT), P(T0, Y1, ZT)], "#5b5e66", decor);                  // flanc avant
+poly([P(T1, Y0), P(T1, Y1), P(T1, Y1, ZT), P(T1, Y0, ZT)], "#44464d", decor);                  // flanc droit
+const dessusTapis = [P(T0, Y0, ZT), P(T1, Y0, ZT), P(T1, Y1, ZT), P(T0, Y1, ZT)];
+poly(dessusTapis, "#2f3035", decor);
+ligne(P(T0, 5.0, ZT), P(T1, 5.0, ZT), "#4a4b52", 1.5, decor, { "stroke-dasharray": "6 6" });
+for (let gx = T0 + 0.6; gx < T1; gx += 1.5) [Y0 + 0.05, Y1 - 0.05].forEach(gy => ligne(P(gx, gy, ZT), P(gx, gy, ZT + 4), "#7d8088", 1.5, decor));
+[Y0 + 0.05, Y1 - 0.05].forEach(gy => ligne(P(T0, gy, ZT + 4), P(T1, gy, ZT + 4), "#a3a7ae", 2, decor));   // rambardes
+boite(decor, T0 - 0.2, Y0, 0.2, Y1 - Y0, ZT + 5, "#7d8088"); boite(decor, T1, Y0, 0.2, Y1 - Y0, ZT + 5, "#7d8088");  // rouleaux d'extrémité
+const cp = el("clipPath", { id: "clip-tapis" }, el("defs", {}, scene)); poly(dessusTapis, "#000", cp);
+const voieA = el("g", { "clip-path": "url(#clip-tapis)" }, decor), voieR = el("g", { "clip-path": "url(#clip-tapis)" }, decor);
+const fleche = { fill: "none", "stroke-width": 2.5, "stroke-linecap": "round", "stroke-linejoin": "round" };
+for (let gx = T0 - 1.1; gx < T1 + 1.1; gx += 1.1) {   // un écart de 1,1 case = une période de l'animation : défilement sans à-coup
+  el("polyline", { class: "defile-aller", points: pts([P(gx, 4.5, ZT), P(gx + .32, 4.68, ZT), P(gx, 4.86, ZT)]), stroke: "#f0b45a", ...fleche }, voieA);
+  el("polyline", { class: "defile-retour", points: pts([P(gx + .32, 5.14, ZT), P(gx, 5.32, ZT), P(gx + .32, 5.5, ZT)]), stroke: "#a79ff0", ...fleche }, voieR);
+}
+const calquePaquets = el("g", {});   // les paquets roulent sur le tapis, masqués par les meubles de devant
+poly(murGauche(0.6, 1.8, 60, 120), "#6b4a2e", decor); poly(murGauche(0.72, 1.68, 66, 114), "#9cc3e6", decor, { class: "vitre" });   // fenêtre
+{ const a = P(0, 1.0, 102); el("circle", { class: "astre", cx: a[0], cy: a[1], r: 6, fill: "#f2c45a" }, decor);
+  [[1.4, 106], [1.25, 92], [1.5, 84]].forEach(([gy, z]) => { const s = P(0, gy, z); el("circle", { class: "etoile", cx: s[0], cy: s[1], r: 1.2, fill: "#f6efe2" }, decor); }); }
+{ // plaque au nom du projet sur le mur gauche : dessinée à plat (655 x 128) puis plaquée sur le mur par une transformation affine, de gy 6.6 à 2.6
+  const k = 4 / 655, [e, f] = P(0, 6.6, 114), w = el("g", { transform: `matrix(${32 * k} ${-16 * k} 0 ${35.78 * k} ${e} ${f})` }, decor);
+  const titre = document.title.toUpperCase().slice(0, 24), long = titre.length * 75 > 640;
+  el("rect", { x: -28, y: -26, width: 711, height: 180, rx: 10, fill: "#f6f3ec" }, w);
+  el("text", { x: 328, y: 100, "font-size": 110, "text-anchor": "middle", fill: "#3a2f25", "font-family": "'Arial Black', Arial, sans-serif", "font-weight": 900,
+    ...(long ? { textLength: 640, lengthAdjust: "spacingAndGlyphs" } : {}) }, w).textContent = titre;
+}
+const hor = P(GX - 0.8, 0, 118);                                                                                  // horloge réelle
+el("circle", { cx: hor[0], cy: hor[1], r: 12, fill: "#f3ead8", stroke: "#6b4a2e", "stroke-width": 3 }, decor);
+const ah = ligne(hor, hor, "#333", 2, decor), am = ligne(hor, hor, "#333", 1.5, decor);
+function horloge() { const d = new Date(), m = d.getMinutes() / 60 * 2 * Math.PI, h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * 2 * Math.PI;
+  ah.setAttribute("x2", hor[0] + 5 * Math.sin(h)); ah.setAttribute("y2", hor[1] - 5 * Math.cos(h)); am.setAttribute("x2", hor[0] + 8 * Math.sin(m)); am.setAttribute("y2", hor[1] - 8 * Math.cos(m)); }
+horloge(); setInterval(horloge, 20000);
+
+/* ========== Meubles posés, murs équipés ========== */
+function installer(g, m, [gx, gy], couleur) {
+  const svg = m.svg.cloneNode(true), [x, y] = P(gx, gy);
+  svg.removeAttribute("viewBox"); svg.setAttribute("x", x); svg.setAttribute("y", y); svg.setAttribute("overflow", "visible");
+  // un viewport imbriqué : les transform-origin en px du meuble restent dans ses coordonnées locales
+  if (couleur) svg.querySelectorAll("[data-tint]").forEach(n => n.setAttribute("fill", teinte(couleur, parseFloat(n.getAttribute("data-tint")) || 0)));
+  g.appendChild(document.importNode(svg, true));
+}
+const NOMS_LONGS = { source: s => s.desc ? `${L.source} : ${s.desc}` : L.source, workshop: s => s.desc || s.label };
+const POLES = PLACES.map(({ s, m, at, spot }) => {
+  const role = s.role, fx = role === "fixed" ? st(s.id) : null, { w, d } = m.meta;
+  return { pole: s.id, nom: fx ? fx.nom : s.label, txt: fx ? fx.txt : s.label, desc: fx ? fx.desc : NOMS_LONGS[role](s), role, m, at, w, d,
+    son: s.sound || m.meta.sound || (role === "source" ? "drawer" : s.id), cat: role === "source" ? "data" : "pipe",
+    spot: spot || [at[0] + w / 2, 3.9], foot: [at[0], at[1], w, d], prof: at[0] + w / 2 + at[1] + d / 2,
+    dessin: g => installer(g, m, at, role === "source" ? s.color : null) };
+});
+if (actif("light")) POLES.push({ pole: "light", ...st("light"), cat: "neutre", spot: FIXES.light.spot, foot: FIXES.light.foot, prof: 7, son: "light", dessin: g => {
+    poly(murGauche(8.4, 9.8, 0, 112), "#6b4a2e", g); poly(murGauche(8.55, 9.65, 0, 104), "#8a5f38", g);
+    const [x, y] = P(0, 9.55, 52); el("circle", { cx: x, cy: y, r: 3.5, fill: "#f2c45a" }, g);
+    poly(murGauche(7.0, 7.6, 62, 112), "#22201d", g);
+    const r = P(0, 7.3, 100), v = P(0, 7.3, 76);
+    el("circle", { class: "feu-rouge", cx: r[0], cy: r[1], r: 6, fill: "#e24b4a" }, g);
+    el("circle", { cx: v[0], cy: v[1], r: 6, fill: "#1f3a2f" }, g); el("circle", { class: "feu-vert-on", cx: v[0], cy: v[1], r: 6, fill: "#5dcaa5" }, g); } });
+if (actif("board")) POLES.push({ pole: "board", ...st("board"), cat: "enquete", spot: [11.3 + BX, 3.7], prof: 0.2, son: "board", dessin: g => {
+    const tab = el("g", { id: "mini-tableau", tabindex: 0, role: "button", "aria-label": L.ouvrir_tableau }, g);
+    el("title", {}, tab).textContent = L.tableau;
+    poly(murFond(9.1 + BX, 13.5 + BX, 86, 142), "#6b4a2e", tab); poly(murFond(9.22 + BX, 13.38 + BX, 91, 137), "#b07f50", tab);
+    el("g", { id: "mini-cartes" }, tab);
+    const t = P(11.3 + BX, 0, 128); el("rect", { x: t[0] - 12, y: t[1] - 6, width: 24, height: 12, fill: "#f3ead8" }, tab); el("circle", { cx: t[0], cy: t[1] - 5, r: 2.2, fill: "#d9453c" }, tab);
+    tab.addEventListener("click", ouvrirEnquete); tab.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirEnquete(); } }); } });
+
+const calqueObjets = el("g", {}), voile = el("rect", { class: "voile", x: VB.x, y: VB.y, width: VB.width, height: VB.height }), calqueNoms = el("g", {}), calqueCibles = el("g", {});
+// plantes rangées avec les meubles dans l'ordre de profondeur, posées dans des coins libres
+const PLANTE = CATALOG.plant ? await chargerMeuble("plant") : null;
+const coins = [[0.25, 2.0], [0.3, 9.3], [GX - 0.7, 9.3], ...(GX - finFond >= 0.8 ? [[finFond + 0.2, 0.15]] : [])];
+const PLANTES = PLANTE ? coins.map(at => ({ prof: at[0] + at[1], dessin: g => installer(g, PLANTE, at) })) : [];
+[...POLES, ...PLANTES].sort((a, b) => a.prof - b.prof).forEach(p => { p.g = el("g", {}, calqueObjets); p.dessin(p.g); });
+// Mini transpalette qui fait la navette devant les bureaux (dessiné à l'origine, puis déplacé)
+const tp = el("g", { id: "transpalette" });
+boite(tp, -0.05, 0.05, 0.8, 0.4, 2, "#55585e");                                   // fourches
+boite(tp, 0, 0, 0.7, 0.5, 5, "#b58a50", 2);                                        // palette
+boite(tp, 0.05, 0.05, 0.55, 0.4, 16, "#c49a5f", 7); boite(tp, 0.15, 0.1, 0.35, 0.3, 10, "#d8b077", 23);   // cartons
+boite(tp, -0.22, 0.12, 0.17, 0.26, 12, "#e2a33a");                                 // tête jaune
+ligne(P(-0.14, 0.25, 12), P(-0.42, 0.25, 36), "#3a3a3a", 3, tp); ligne(P(-0.42, 0.15, 36), P(-0.42, 0.35, 36), "#3a3a3a", 3, tp);   // timon
+// roues sur le bord avant (côté visible), posées au sol : sous la tête jaune et sous le bout des fourches
+[[-0.13, 0.4], [0.68, 0.46]].forEach(([gx, gy]) => { const [x, y] = P(gx, gy, 3);
+  el("circle", { class: "anim roue", cx: x, cy: y, r: 3.2, fill: "#222", stroke: "#888", "stroke-width": 1, "stroke-dasharray": "2 1.5" }, tp); });
+el("title", {}, tp).textContent = L.transpalette;
+let tpx = 4.4, tpSens = 1, tpPause = 0;
+const [tpOx, tpOy] = P(0, 0);
+function rouler(ts) {
+  if (!reduit && ts > tpPause) {
+    tpx += tpSens * 0.012;
+    if (tpx > GX - 1.7 || tpx < 4.4) { tpSens = -tpSens; tpPause = ts + 2500; }
+    else if (Math.random() < 0.0015) tpPause = ts + 1800;                          // petit arrêt de livraison
+  }
+  const [x, y] = P(tpx, 9.5);
+  tp.setAttribute("transform", `translate(${x - tpOx},${y - tpOy})`);
+  tp.classList.toggle("arret", reduit || ts <= tpPause);
+  requestAnimationFrame(rouler);
+}
+requestAnimationFrame(rouler);
+// Noms écrits sur les meubles. mode : avant (façade), va (façade, à la verticale), mur (mur gauche, vertical), dessus (plateau).
+// La taille du texte est calculée pour tenir dans len pixels ; num = pastille du pipeline posée sur l'arête du meuble.
+const MAT = { avant: [0.894, 0.447, 0, 1], va: [0, -1, 0.894, 0.447], mur: [0, -1, 0.894, -0.447], dessus: [0.894, 0.447, -0.894, 0.447] };
+function ecrireSurMeuble(e) {
+  const [x, y] = P(...e.at), m = MAT[e.mode] || MAT.avant, fs = Math.max(7, Math.min(e.fs || 11.5, e.len / (e.txt.length * 0.66)));
+  const t = el("text", { class: "nom", x: 0, y: 0, "font-size": fs.toFixed(1), transform: `matrix(${m.join(",")},${x},${y})` }, calqueNoms);
+  t.textContent = e.txt;
+  if (e.num) { const [bx, by] = P(...e.numAt); el("circle", { class: "badge", cx: bx, cy: by, r: 8 }, calqueNoms); el("text", { class: "badge-n", x: bx, y: by + 0.5 }, calqueNoms).textContent = e.num; }
+  return t;
+}
+const ecrit = p => {   // libellé : position donnée par le catalogue, à défaut milieu de la façade
+  if (p.pole === "light") return { txt: p.txt, mode: "mur", at: [0, 7.85, 87], len: 46 };
+  if (p.pole === "board") return { txt: p.txt, mode: "avant", at: [10.0 + BX, 0, 130], len: 46, fs: 9 };
+  const lab = p.m.meta.label || { mode: "avant", at: [p.w / 2, p.d, 14], len: p.w * 30 }, b = p.m.meta.badge || [0.18, p.d - 0.05, 40];
+  return { txt: p.txt, mode: lab.mode, at: [p.at[0] + lab.at[0], p.at[1] + lab.at[1], lab.at[2]], len: lab.len, fs: lab.fs,
+    num: NUM[p.pole], numAt: [p.at[0] + b[0], p.at[1] + b[1], b[2]] };
+};
+const SPOTS = {}, NOMSOL = {}, NOMS = {};
+POLES.forEach(p => {
+  SPOTS[p.pole] = P(...p.spot); NOMS[p.pole] = p.nom;
+  NOMSOL[p.pole] = ecrireSurMeuble(ecrit(p));
+  if (p.foot) { const [x, y, w, d] = p.foot; el("title", {}, poly(rect(x, y, x + w, y + d), "transparent", calqueCibles, { class: "cible" })).textContent = `${p.nom} : ${p.desc}`; }
+});
+{ const s = POLES.find(p => p.role === "source");   // titre peint sur le mur, au-dessus des armoires
+  if (s) { const [x, y] = P(s.at[0] + 0.15, 0, 112);
+    el("text", { class: "sol", x: 0, y: 0, fill: COUL.pipe, opacity: .8, transform: `matrix(0.894,0.447,0,1,${x},${y})` }, calqueNoms).textContent = `${NUM.$sources} · ${L.sources_mur}`; } }
+const COULOIR = 5.0;   // l'agent passe par l'allée du pipeline
+
+/* ========== L'agent ========== */
+const calquePoussiere = el("g", {}), calqueAides = el("g", {});
+const bot = el("g", { id: "bot" }), botin = el("g", { id: "botin" }, bot);
+el("ellipse", { cx: 0, cy: 0, rx: 14, ry: 5, fill: "#000", opacity: .25 }, botin);
+el("rect", { class: "anim jambe-g", x: -8, y: -9, width: 6, height: 9, rx: 3, fill: "#a64a28" }, botin); el("rect", { class: "anim jambe-d", x: 2, y: -9, width: 6, height: 9, rx: 3, fill: "#a64a28" }, botin);
+el("rect", { x: -12, y: -31, width: 24, height: 23, rx: 7, fill: "#d85a30" }, botin);
+el("circle", { cx: 0, cy: -19.5, r: 5.5, fill: "#f3ead8" }, botin); el("circle", { cx: 0, cy: -19.5, r: 2.2, fill: "#ef9f27" }, botin);
+el("rect", { x: -14, y: -56, width: 28, height: 25, rx: 8, fill: "#e8714a" }, botin); el("rect", { x: -10, y: -51, width: 20, height: 13, rx: 4, fill: "#2a2520" }, botin);
+const yeux = el("g", { id: "yeux" }, botin);
+el("circle", { cx: -4.5, cy: -44.5, r: 2.4, fill: "#5dcaa5" }, yeux); el("circle", { cx: 4.5, cy: -44.5, r: 2.4, fill: "#5dcaa5" }, yeux);
+ligne([0, -56], [0, -64], "#e8714a", 2.5, botin); el("circle", { cx: 0, cy: -66, r: 3.2, fill: "#ef9f27" }, botin);
+const glyph = el("text", { id: "glyphe", x: 0, y: -76 }, botin); glyph.textContent = "z";
+// accessoires selon l'action : loupe en lecture, crayon en écriture ; « z z z » quand il dort
+const loupe = el("g", { class: "anim outil loupe" }, botin);
+el("circle", { cx: 18, cy: -27, r: 6, fill: "#9cc3e6", "fill-opacity": .35, stroke: "#d9dde3", "stroke-width": 2 }, loupe);
+ligne([22, -22], [27, -16], "#8a5f38", 3, loupe);
+const crayon = el("g", { class: "anim outil crayon" }, botin);
+el("rect", { x: 14, y: -36, width: 4.5, height: 18, rx: 1, fill: "#f2c45a", transform: "rotate(28 16 -27)" }, crayon);
+el("polygon", { points: "21.5,-17.5 18.6,-19.6 22.6,-14.2", fill: "#3a2d1c" }, crayon);
+el("text", { class: "zzz", x: 12, y: -60 }, botin).textContent = "z z z";
+const bulleG = el("g", { id: "bulle-scene", opacity: 0 }, bot);
+const bulleR = el("rect", { y: 13, height: 26, rx: 9 }, bulleG); el("polygon", { points: "-6,14 6,14 0,7", fill: "#f6efe2" }, bulleG);
+const bulleT = el("text", { y: 26 }, bulleG);
+let pos = SPOTS.desk; bot.style.transform = `translate(${pos[0]}px,${pos[1]}px)`;
+
+/* ========== Sons synthétisés ========== */
+let son = false, audio = null, bruitBuf = null;
+try { son = localStorage.getItem("aquarium-son") === "1"; } catch {}
+const btnSon = document.getElementById("btn-son");
+function majBoutonSon() { btnSon.textContent = son ? L.son_on : L.son_off; btnSon.classList.toggle("on", son); btnSon.setAttribute("aria-pressed", son); }
+let maitre = null, temoinT = null;
+function ctx() {
+  // volume général x3 : les sons synthétisés sont discrets sur des haut-parleurs de portable
+  if (!audio) { audio = new AudioContext(); maitre = audio.createGain(); maitre.gain.value = 3; maitre.connect(audio.destination); }
+  if (audio.state === "suspended") audio.resume();
+  const t = document.getElementById("temoin-son"); t.classList.add("joue"); clearTimeout(temoinT); temoinT = setTimeout(() => t.classList.remove("joue"), 180);
+  if (!bruitBuf) { bruitBuf = audio.createBuffer(1, audio.sampleRate * .5, audio.sampleRate); const d = bruitBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return audio;
+}
+// Animations complètes par défaut ; le bouton permet de les réduire (choix mémorisé dans ce navigateur)
+let reduit = false;
+try { reduit = localStorage.getItem("aquarium-anim") === "reduit"; } catch {}
+const btnAnim = document.getElementById("btn-anim");
+function majAnim() { document.body.classList.toggle("reduit", reduit); btnAnim.textContent = reduit ? L.anim_off : L.anim_on; btnAnim.setAttribute("aria-pressed", !reduit); }
+btnAnim.addEventListener("click", () => { reduit = !reduit; try { localStorage.setItem("aquarium-anim", reduit ? "reduit" : "completes"); } catch {} majAnim(); });
+majAnim();
+btnSon.addEventListener("click", () => { son = !son; try { localStorage.setItem("aquarium-son", son ? "1" : "0"); } catch {} majBoutonSon(); if (son) SONS.bilan(); });
+document.addEventListener("click", () => { if (son) try { ctx(); } catch {} }, { once: true });
+majBoutonSon();
+function ton(f, d = .09, type = "sine", vol = .05, t0 = 0) { if (!son) return;
+  try { const a = ctx(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0; o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(maitre); o.start(t); o.stop(t + d + .02); } catch {} }
+function bruit(d = .04, vol = .04, t0 = 0, freq = 1800) { if (!son) return;
+  try { const a = ctx(), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0; s.buffer = bruitBuf;
+    f.type = "bandpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(f).connect(g).connect(maitre); s.start(t, Math.random() * .3); s.stop(t + d + .02); } catch {} }
+const tiroir = () => { bruit(.07, .05, 0, 500); ton(140, .12, "triangle", .05, .05); };
+const SONS = {
+  pas: () => bruit(.035, .03, 0, 700),
+  drawer: tiroir,
+  inbox: () => { ton(784, .1, "sine", .05); ton(523, .16, "sine", .05, .1); },
+  archive: () => bruit(.16, .08, 0, 260),
+  code: () => { for (let i = 0; i < 5; i++) bruit(.015, .06, i * .07, 5000); },
+  gears: () => { for (let i = 0; i < 5; i++) bruit(.025, .05, i * .06, 3200); },
+  chart: () => [880, 990, 1180].forEach((f, i) => ton(f, .05, "square", .018, i * .07)),
+  check: () => ton(1320, .3, "sine", .04),
+  docs: () => { for (let i = 0; i < 6; i++) bruit(.018, .07, i * .09, 4200); ton(1600, .2, "sine", .025, .6); },
+  ship: () => { ton(660, .07, "sine", .05); ton(990, .1, "sine", .05, .08); },
+  light: () => { ton(587, .14, "sine", .05); ton(440, .18, "sine", .05, .16); },
+  coffee: () => { for (let i = 0; i < 8; i++) bruit(.05, .025, i * .05, 900 + i * 120); },
+  plan: () => ton(523, .07, "sine", .03), desk: () => ton(392, .25, "sine", .03), board: () => ton(880, .07, "sine", .05),
+  ok: () => [660, 880, 1100].forEach((f, i) => ton(f, .12, "sine", .05, i * .1)),
+  ecart: () => { ton(300, .2, "triangle", .06); ton(220, .3, "triangle", .06, .18); },
+  erreur: () => ton(160, .3, "sawtooth", .03),
+  etape: () => { ton(740, .08, "sine", .035); ton(988, .1, "sine", .035, .08); },
+  bilan: () => [523, 659, 784, 1046].forEach((f, i) => ton(f, .18, "sine", .04, i * .11)),
+};
+
+/* ========== Onglets ========== */
+const ONGLETS = ["enquete", "controle", "historique", "actions"];
+function onglet(nom, focus = false) {
+  ONGLETS.forEach(o => { const t = $(`t-${o}`), on = o === nom; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $(`p-${o}`).hidden = !on; if (on) t.classList.remove("nouveau"); });
+  if (focus) $(`t-${nom}`).focus();
+  if (nom === "enquete") requestAnimationFrame(() => dessinerEnquete(false));
+}
+function signaler(nom) { if ($(`t-${nom}`).getAttribute("aria-selected") !== "true") $(`t-${nom}`).classList.add("nouveau"); }
+ONGLETS.forEach((o, i) => { const t = document.getElementById(`t-${o}`);
+  t.addEventListener("click", () => onglet(o));
+  t.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) onglet(ONGLETS[(i + d + 4) % 4], true); }); });
+
+/* ========== État ========== */
+const GLYPHE = { read: "…", write: "✎", check: "?", tidy: "▤" };
+const BASES = new Set(SRC.map(s => s.id));
+const SOURCES = new Set([...BASES, ...ATE.map(w => w.id)]);
+const $ = id => document.getElementById(id);
+const AUJ = aujourdhui(), jours = {};
+let n, enquete, balance, projet, dernier, ici, minuteries = [], enCours = null;
+let vus = 0, premier = true, file = [], fileRel = [], mode = "direct", occupeJusqua = 0, vitesse = 1;
+function etatInitial() { n = { base: 0, ecr: 0, porte: 0 }; enquete = null; projet = null; dernier = ""; ici = "desk"; balance = { avant: null, apres: null, verdict: null, label: "" }; }
+etatInitial();
+function aujourdhui() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function rejouer(node, cls) { node.classList.remove(cls); void node.getBoundingClientRect(); node.classList.add(cls); }
+const sec = t => { const [h, m, s] = t.split(":").map(Number); return h * 3600 + m * 60 + s; };
+
+/* ========== Déplacements par l'allée ========== */
+const POLE = Object.fromEntries(POLES.map(p => [p.pole, p]));
+function chemin(de, vers) {
+  const a = POLE[de].spot, b = POLE[vers].spot;
+  if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.6) return [SPOTS[vers]];
+  return [P(a[0], COULOIR, ZT), P(b[0], COULOIR, ZT), SPOTS[vers]];   // il monte sur le tapis roulant
+}
+function aller(pole, live = true) {
+  if (!SPOTS[pole]) pole = "plan";   // poste inconnu (config modifiée depuis) : table du plan
+  minuteries.forEach(clearTimeout); minuteries = [];
+  POLES.forEach(p => p.g.classList.remove("st-on"));
+  Object.values(NOMSOL).forEach(t => t.classList.remove("actif")); if (NOMSOL[pole]) NOMSOL[pole].classList.add("actif");
+  const etapes = live ? chemin(ici, pole) : [SPOTS[pole]];
+  ici = pole;
+  if (!live) { bot.style.transitionDuration = "0s"; pos = SPOTS[pole]; poser(pos); POLE[pole].g.classList.add("st-on"); return 0; }
+  bot.classList.add("marche"); poussiere(pos);
+  let t = 0;
+  etapes.forEach(cible => {
+    const d = Math.hypot(cible[0] - pos[0], cible[1] - pos[1]); if (d < 2) return;
+    const duree = Math.max(.25, d / (260 * vitesse)), depart = pos;
+    minuteries.push(setTimeout(() => {
+      bot.style.transitionDuration = `${duree}s`; yeux.style.transform = `translateX(${cible[0] > depart[0] + 2 ? 2 : cible[0] < depart[0] - 2 ? -2 : 0}px)`; poser(cible);
+      for (let k = 0; k < duree / .3; k++) minuteries.push(setTimeout(SONS.pas, k * 300));
+    }, t * 1000));
+    pos = cible; t += duree;
+  });
+  minuteries.push(setTimeout(() => { bot.classList.remove("marche"); yeux.style.transform = ""; POLE[pole].g.classList.add("st-on"); (SONS[POLE[pole].son] || (() => {}))(); }, t * 1000));
+  return t * 1000;
+}
+function poser(xy) { bot.style.transform = `translate(${xy[0]}px,${xy[1]}px)`; }
+
+/* ========== Mini-agents : un personnage par sous-agent (SubagentStart / SubagentStop) ========== */
+// Personnages de la scène (« characters ») : présents en permanence, au repos à leur poste d'attache.
+// Sous-agent sans personnage : un assistant gris entre par la boîte aux lettres et repart quand il a fini.
+const PERSOS = (CFG.characters || []).filter(c => c && ID.test(String(c.id))).slice(0, 6).map((c, i) => ({
+  id: c.id, nom: String(c.name || c.id).slice(0, 14), couleur: /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : PALETTE[(i + 3) % PALETTE.length],
+  match: String(c.match || c.id).toLowerCase(), home: c.home && SPOTS[c.home] ? c.home : "plan", permanent: true }));
+const MAX_AIDES = 6, AIDES = new Map();   // agent_id -> aide au travail
+let surplus = 0;   // sous-agents au-delà de MAX_AIDES : comptés, pas dessinés
+const surplusT = (() => { const [x, y] = P(6.9, 9.2); return el("text", { class: "aide-surplus", x, y }); })();
+function majSurplus() { surplusT.textContent = surplus > 0 ? `+${surplus}` : ""; }
+const decal = (xy, rang) => [xy[0] + 26 + (rang % 3) * 20, xy[1] + 6 + Math.floor(rang / 3) * 14];
+function dessinerAide(p, rang) {
+  const g = el("g", { class: "aide" }, calqueAides), b = el("g", { class: "aide-in" }, g), sombre = teinte(p.couleur, -0.35);
+  el("ellipse", { cx: 0, cy: 0, rx: 10, ry: 3.5, fill: "#000", opacity: .25 }, b);
+  el("rect", { x: -6, y: -7, width: 4.5, height: 7, rx: 2, fill: sombre }, b); el("rect", { x: 1.5, y: -7, width: 4.5, height: 7, rx: 2, fill: sombre }, b);
+  el("rect", { x: -9, y: -24, width: 18, height: 18, rx: 5, fill: p.couleur }, b);
+  el("rect", { x: -10, y: -42, width: 20, height: 18, rx: 6, fill: teinte(p.couleur, 0.15) }, b); el("rect", { x: -7, y: -38, width: 14, height: 9, rx: 3, fill: "#2a2520" }, b);
+  el("circle", { cx: -3, cy: -33.5, r: 1.7, fill: "#5dcaa5" }, b); el("circle", { cx: 3, cy: -33.5, r: 1.7, fill: "#5dcaa5" }, b);
+  const glyph = el("text", { class: "aide-glyphe", x: 0, y: -48 }, b);
+  el("text", { class: "aide-nom", x: 0, y: 13 }, g).textContent = p.nom;
+  el("title", {}, g).textContent = p.nom;
+  return { ...p, rang, g, b, glyph, minut: [], ici: p.home, pos: decal(SPOTS[p.home], rang) };
+}
+function placerAide(a) { a.g.style.transform = `translate(${a.pos[0]}px,${a.pos[1]}px)`; }
+function aideAller(a, pole, live) {
+  if (!SPOTS[pole]) pole = "plan";
+  a.minut.forEach(clearTimeout); a.minut = [];
+  const etapes = (live ? chemin(a.ici, pole) : [SPOTS[pole]]).map(xy => decal(xy, a.rang));
+  a.ici = pole;
+  if (!live) { a.g.style.transitionDuration = "0s"; a.pos = etapes[etapes.length - 1]; placerAide(a); return 0; }
+  a.g.classList.add("marche"); let t = 0;
+  etapes.forEach(c => { const d = Math.hypot(c[0] - a.pos[0], c[1] - a.pos[1]); if (d < 2) return;
+    const du = Math.max(.25, d / (260 * vitesse));
+    a.minut.push(setTimeout(() => { a.g.style.transitionDuration = `${du}s`; a.g.style.transform = `translate(${c[0]}px,${c[1]}px)`; }, t * 1000));
+    a.pos = c; t += du; });
+  a.minut.push(setTimeout(() => a.g.classList.remove("marche"), t * 1000));
+  return t * 1000;
+}
+const REPOS = PERSOS.map((p, i) => { const a = dessinerAide(p, i); a.g.classList.add("repos"); a.glyph.textContent = "z"; placerAide(a); return a; });
+const rangLibre = () => { const pris = new Set([...REPOS, ...AIDES.values()].map(a => a.rang)); for (let r = 0; r < MAX_AIDES; r++) if (!pris.has(r)) return r; return -1; };
+function aideArrive(e, live) {
+  const type = String(e.type || "").toLowerCase(), court = type.split(":").pop();
+  let a = REPOS.find(p => (p.match === type || p.match === court) && ![...AIDES.values()].includes(p));
+  if (a) { a.g.classList.remove("repos"); aideAller(a, a.home, live); }
+  else {
+    const rang = AIDES.size < MAX_AIDES ? rangLibre() : -1;
+    if (rang < 0) { surplus++; majSurplus(); return; }
+    a = dessinerAide({ nom: (court || L.aide).slice(0, 14), couleur: "#7d8fa8", home: "plan", permanent: false }, rang);
+    a.ici = "inbox"; a.pos = decal(SPOTS.inbox || SPOTS.plan, rang); a.g.style.transitionDuration = "0s"; placerAide(a);
+    aideAller(a, "plan", live);
+  }
+  a.glyph.textContent = "…"; AIDES.set(e.agent || `?${AIDES.size}`, a);
+  fil(e.t, L.aide_arrive(a.nom), "rc");
+}
+function aideRepart(e, live) {
+  const cle = e.agent && AIDES.has(e.agent) ? e.agent : [...AIDES.keys()].find(k => AIDES.get(k).nom.toLowerCase() === String(e.type || "").toLowerCase().split(":").pop());
+  const a = AIDES.get(cle);
+  if (!a) { if (surplus > 0) { surplus--; majSurplus(); } return; }
+  AIDES.delete(cle); fil(e.t, L.aide_fin(a.nom), "rc");
+  if (a.permanent) { const d = aideAller(a, a.home, live); a.glyph.textContent = "z"; setTimeout(() => a.g.classList.add("repos"), live ? d : 0); return; }
+  const d = aideAller(a, "inbox", live); a.glyph.textContent = "✓";
+  setTimeout(() => a.g.remove(), live ? d + 400 : 0);
+}
+function aideTravaille(e, live) {   // un appel d'outil fait par un sous-agent : c'est lui qui se déplace
+  let a = AIDES.get(e.agent);
+  if (!a) { aideArrive({ agent: e.agent, type: L.aide, t: e.t }, live); a = AIDES.get(e.agent); if (!a) return; }
+  if (e.evt === "PreToolUse") {
+    aideAller(a, e.pole, live); a.glyph.textContent = GLYPHE[e.action] || "…"; fil(e.t, `${a.nom} : ${e.bulle}`);
+    if (BASES.has(e.pole)) n.base++; if (e.action === "write") n.ecr++;
+    if (enquete && SOURCES.has(e.pole) && !enquete.sources.has(e.pole)) { enquete.sources.add(e.pole); dessinerEnquete(false); }
+  } else a.glyph.textContent = e.evt === "PostToolUse" ? "✓" : "!";
+}
+function aidesAZero() {
+  AIDES.forEach(a => { a.minut.forEach(clearTimeout); if (!a.permanent) a.g.remove(); }); AIDES.clear(); surplus = 0; majSurplus();
+  REPOS.forEach(a => { a.minut.forEach(clearTimeout); a.g.classList.add("repos"); a.glyph.textContent = "z"; a.ici = a.home; a.pos = decal(SPOTS[a.home], a.rang); a.g.style.transitionDuration = "0s"; placerAide(a); });
+}
+function poussiere([x, y]) { [-8, 0, 8].forEach(dx => { const c = el("circle", { class: "poussiere", cx: x + dx, cy: y + 2, r: 3, fill: "#a89070", opacity: .6, style: "transform-box:fill-box;transform-origin:center" }, calquePoussiere); setTimeout(() => c.remove(), 700); }); }
+const glyphe = g => { glyph.textContent = g; };
+function bulle(t) {
+  $("bulle").textContent = t || "";
+  if (!t) { bulleG.setAttribute("opacity", 0); return; }
+  // texte complet, coupé aux mots sur 4 lignes de 40 caractères au plus (au-delà, points de suspension)
+  const lignes = [""];
+  t.split(/\s+/).forEach(m => { const l = lignes[lignes.length - 1]; if (l && (l + " " + m).length > 40) lignes.push(m); else lignes[lignes.length - 1] = l ? l + " " + m : m; });
+  if (lignes.length > 4) { lignes.length = 4; lignes[3] = lignes[3].slice(0, 38) + "…"; }
+  const w = Math.max(...lignes.map(l => l.length)) * 6.9 + 24, h = lignes.length * 17 + 9, x = SPOTS[ici][0];
+  let dx = 0; if (x - w / 2 < 50) dx = 50 + w / 2 - x; if (x + w / 2 > 930) dx = 930 - w / 2 - x;
+  bulleR.setAttribute("x", dx - w / 2); bulleR.setAttribute("width", w); bulleR.setAttribute("height", h);
+  bulleT.replaceChildren();
+  lignes.forEach((l, i) => { el("tspan", { x: dx, y: 26 + i * 17 }, bulleT).textContent = l; });
+  bulleG.setAttribute("opacity", 1);
+}
+
+/* ========== Récit, fil, enquête, balance ========== */
+let machine = null;
+function recit(label, cls, texte, live, num = 0, total = 0) {
+  const l = $("recit-label"); l.textContent = label; l.className = cls;
+  const r = $("recit-texte"); clearInterval(machine);
+  if (!live) r.textContent = texte; else { let i = 0; r.textContent = ""; machine = setInterval(() => { r.textContent = texte.slice(0, ++i); if (i >= texte.length) clearInterval(machine); }, 14); }
+  const p = $("progres"); p.replaceChildren();
+  for (let i = 1; i <= total; i++) { const s = document.createElement("i"); s.className = i < num ? "fait" : i === num ? "encours" : ""; p.appendChild(s); }
+}
+function fil(h, txt, cls) {
+  const li = document.createElement("li"); li.innerHTML = `<span class="h"></span><span${cls ? ` class="${cls}"` : ""}></span>`;
+  li.firstChild.textContent = h.slice(0, 5); li.lastChild.textContent = txt; $("fil").prepend(li);
+  while ($("fil").children.length > 150) $("fil").lastChild.remove();
+}
+function lettre() { if (!$("lettre")) return; rejouer($("lettre"), "tombe"); $("drapeau").classList.add("leve"); }
+function ouvrirEnquete() { onglet("enquete"); }
+function dessinerEnquete(nouvelle) {
+  const b = $("enquete"); b.querySelectorAll(".ticket, .cartes, .sources").forEach(x => x.remove());
+  $("enquete-vide").hidden = !!enquete;
+  const mini = $("mini-cartes") || el("g", {}); mini.replaceChildren();   // tableau retiré de la scène : rien à dessiner au mur
+  if (!enquete) { $("cordes").replaceChildren(); return; }
+  const SLOTS = [[9.8, 118], [12.8, 118], [9.8, 100], [12.8, 100], [10.5, 104], [12.1, 104], [10.1, 124], [12.5, 124]].map(([gx, z]) => [gx + BX, z]), centre = P(11.3 + BX, 0, 128);
+  enquete.faits.slice(0, 8).forEach((f, i) => { const [gx, z] = SLOTS[i]; ligne(centre, P(gx, 0, z), "#d9453c", 1.2, mini);
+    poly([P(gx - .28, 0, z + 7), P(gx + .28, 0, z + 7), P(gx + .28, 0, z - 7), P(gx - .28, 0, z - 7)], "#fff1a8", mini); });
+  const t = document.createElement("div"); t.className = "ticket"; t.innerHTML = "<small></small><span></span>";
+  t.firstChild.textContent = `${L.ticket} · ${enquete.projet}`; t.lastChild.textContent = enquete.titre;
+  const cartes = document.createElement("div"); cartes.className = "cartes";
+  enquete.faits.forEach((f, i) => { const c = document.createElement("div"); c.className = "carte" + (nouvelle && i === enquete.faits.length - 1 ? " nouvelle" : "");
+    c.style.setProperty("--r", `${((i * 37) % 7) - 3}deg`); c.innerHTML = "<span></span><span class='h'></span>";
+    c.firstChild.textContent = f.texte; c.lastChild.textContent = f.t.slice(0, 5); cartes.appendChild(c); });
+  const s = document.createElement("div"); s.className = "sources"; s.append(L.sources_vues);
+  if (!enquete.sources.size) s.append(L.aucune);
+  enquete.sources.forEach(p => { const c = document.createElement("span"); c.className = "chip"; c.textContent = NOMS[p]; s.appendChild(c); });
+  b.append(t, cartes, s); requestAnimationFrame(() => cordes(b, t, cartes));
+}
+function cordes(b, t, cartes) {
+  const svg = $("cordes"), r0 = b.getBoundingClientRect(), rt = t.getBoundingClientRect(); svg.replaceChildren();
+  if (!r0.width) return;
+  const x0 = rt.left + rt.width / 2 - r0.left, y0 = rt.bottom - r0.top - 3;
+  [...cartes.children].forEach(c => { const rc = c.getBoundingClientRect(), x1 = rc.left + rc.width / 2 - r0.left, y1 = rc.top - r0.top;
+    el("path", { d: `M${x0},${y0} Q${(x0 + x1) / 2},${(y0 + y1) / 2 + 14} ${x1},${y1}`, stroke: "#c0392b", "stroke-width": 1.8, fill: "none", opacity: .9 }, svg); });
+}
+window.addEventListener("resize", () => dessinerEnquete(false));
+function majControle() {
+  $("nr-avant").textContent = balance.avant || L.pas_pese; $("nr-apres").textContent = balance.apres || L.pas_pese;
+  const nv = $("nr-verdict"); nv.className = balance.verdict || "";
+  nv.textContent = balance.verdict === "ok" ? L.nr_ok + balance.label : balance.verdict === "ecart" ? L.nr_ecart + balance.label : balance.avant ? L.nr_ref : L.nr_attente;
+}
+function dessinerBalance() {
+  if (!$("fleau")) return majControle();   // balance retirée de la scène : seul le panneau suit
+  $("poids-avant").classList.toggle("on", !!balance.avant); $("poids-apres").classList.toggle("on", !!balance.apres);
+  const angle = balance.verdict === "ecart" ? 14 : !balance.verdict && balance.avant && !balance.apres ? -10 : 0;
+  $("fleau").style.transform = `rotate(${angle}deg)`;
+  const v = $("verdict-balance"); v.textContent = balance.verdict === "ok" ? "✓" : balance.verdict === "ecart" ? "!" : "";
+  v.setAttribute("fill", balance.verdict === "ecart" ? "#f09595" : "#5dcaa5"); v.setAttribute("opacity", balance.verdict ? 1 : 0);
+  majControle();
+}
+
+/* ========== Application d'un événement ========== */
+// --- gestes, paquets de données, sommeil ---
+function geste(g) { bot.classList.remove("geste-lecture", "geste-ecriture", "geste-attente"); if (g) bot.classList.add(`geste-${g}`); }
+const PIPE = ["inbox", "archive", ...SOURCES, "check", "docs", "ship"];
+const COUL_PAQUET = Object.fromEntries(SRC.map(s => [s.id, s.color]));
+let dernierPipe = null;
+function paquet(de, vers) {  // un cube part du poste précédent et roule sur le tapis jusqu'au nouveau poste
+  const x0 = POLE[de].spot[0], x1 = POLE[vers].spot[0], voie = x1 >= x0 ? 4.68 : 5.32;
+  if (Math.abs(x1 - x0) < 0.5) return;
+  const g = el("g", { class: "paquet" }, calquePaquets), cube = el("g", {}, g), [ox, oy] = P(0, 0);
+  boite(cube, -0.16, -0.16, 0.32, 0.32, 10, COUL_PAQUET[de] || "#e0a04a");
+  const place = gx => { const [x, y] = P(gx, voie, ZT); return `translate(${x - ox}px,${y - oy}px)`; };
+  g.style.transform = place(x0);
+  const duree = Math.abs(x1 - x0) * 0.16 / vitesse;
+  requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transitionDuration = `${duree}s`; g.style.transform = place(x1); }));
+  setTimeout(() => { g.classList.add("arrive"); ton(1046, .05, "sine", .03); setTimeout(() => g.remove(), 500); }, duree * 1000 + 50);
+}
+let derniereActivite = 0, dort = false;
+function endormir() { dort = true; geste(null); bulle(""); glyphe(""); const d = aller("desk"); setTimeout(() => { if (dort) bot.classList.add("dort"); }, d + 200); }
+function reveiller() { dort = false; bot.classList.remove("dort"); rejouer(botin, "sursaut"); }
+
+function appliquer(e, live) {
+  dernier = e.t; if (e.projet) projet = e.projet;
+  const pole = e.pole;
+  if (e.evt === "SubagentStart" || e.evt === "SubagentStop" || (e.agent && /^(PreToolUse|PostToolUse|PostToolUseFailure|PermissionDenied)$/.test(e.evt))) {
+    if (e.evt === "SubagentStart") aideArrive(e, live); else if (e.evt === "SubagentStop") aideRepart(e, live); else aideTravaille(e, live);
+    $("c-base").textContent = n.base; $("c-ecr").textContent = n.ecr;
+    return e.evt === "PreToolUse" ? 350 : 150;   // l'agent principal ne bouge pas : on laisse filer le récit
+  }
+  if (mode === "direct") { derniereActivite = live ? Date.now() : Date.parse(`${AUJ}T${e.t.slice(0, 8)}`) || 0; if (live && dort) reveiller(); }
+  if (e.evt === "PreToolUse" && PIPE.includes(pole)) { if (live && dernierPipe && dernierPipe !== pole) paquet(dernierPipe, pole); dernierPipe = pole; }
+  // le geste change quand l'agent change d'activité (pas sur la fin d'une commande, qui suit de près)
+  const GESTE = { PreToolUse: e.action === "write" ? "ecriture" : "lecture", Fait: "ecriture", Balance: "lecture", Enquete: "lecture", Notification: "attente", UserPromptSubmit: null, Stop: null };
+  if (e.evt in GESTE) geste(GESTE[e.evt]);
+  let duree = 0;
+  switch (e.evt) {
+    case "PreToolUse":
+      duree = aller(pole, live); glyphe(GLYPHE[e.action] || "…"); bulle(e.bulle); fil(e.t, e.bulle);
+      if (BASES.has(pole)) n.base++; if (e.action === "write") n.ecr++;
+      if (pole === "inbox" && live) lettre();
+      if (enquete && SOURCES.has(pole) && !enquete.sources.has(pole)) { enquete.sources.add(pole); dessinerEnquete(false); }
+      enCours = live ? { id: e.id, debut: Date.now() } : null;
+      break;
+    case "PostToolUse": if (!enCours || enCours.id === e.id) { glyphe("✓"); enCours = null; } break;
+    case "PostToolUseFailure": glyphe("!"); enCours = null; bulle(L.coince); fil(e.t, L.coince, "ko"); if (live) { rejouer(botin, "secoue"); SONS.erreur(); } break;
+    case "PermissionDenied": glyphe("✕"); enCours = null; bulle(L.refuse); fil(e.t, L.refuse_fil, "ko"); if (live) { rejouer(botin, "secoue"); SONS.erreur(); } break;
+    case "Notification":
+      n.porte++; duree = aller("light", live); glyphe("?"); bulle(e.bulle); fil(e.t, e.bulle);
+      recit(L.attente, "attente", L.attend_vous, live); break;
+    case "Etape": recit(`${L.etape} ${e.n}/${e.total}`, "", e.texte, live, e.n, e.total); fil(e.t, `${L.etape_min} ${e.n}/${e.total} : ${e.texte}`, "rc"); if (live) SONS.etape(); break;
+    case "Bilan": recit(L.bilan, "bilan", e.texte, live); fil(e.t, L.bilan_fil, "rc"); if (live) SONS.bilan(); break;
+    case "Enquete":
+      enquete = { projet: e.projet, titre: e.texte, faits: [], sources: new Set() };
+      duree = aller("board", live); glyphe("☰"); bulle(L.nouvelle_enquete + e.texte); fil(e.t, L.enquete_ouverte + e.texte, "eq");
+      dessinerEnquete(false); signaler("enquete"); break;
+    case "Fait":
+      if (!enquete) enquete = { projet: projet || "?", titre: L.enquete_jour, faits: [], sources: new Set() };
+      enquete.faits.push({ t: e.t, texte: e.texte });
+      duree = aller("board", live); glyphe("📌"); bulle(L.epingle + e.texte); fil(e.t, L.epingle_fil + e.texte, "eq");
+      dessinerEnquete(live); signaler("enquete"); break;
+    case "Balance": {
+      const B = L.balance;
+      if (e.etape === "avant") Object.assign(balance, { avant: e.texte, apres: null, verdict: null, label: "" });
+      else if (e.etape === "apres") balance.apres = e.texte; else Object.assign(balance, { verdict: e.etape, label: e.texte });
+      duree = aller("check", live); glyphe(e.etape === "ecart" ? "!" : "⚖"); bulle(`${B[e.etape]} : ${e.texte}`);
+      fil(e.t, `${L.controle} (${e.etape}) : ${e.texte}`, e.etape === "ecart" ? "ko" : "eq"); dessinerBalance(); signaler("controle");
+      if (live && (e.etape === "ok" || e.etape === "ecart")) setTimeout(SONS[e.etape], duree); break;
+    }
+    case "UserPromptSubmit":
+      duree = aller("inbox", live); glyphe("✉"); bulle(e.bulle); fil(e.t, e.bulle);
+      recit(L.demande, "attente", L.demande_txt(USER), live);
+      scene.classList.add("feu-ok"); setTimeout(() => scene.classList.remove("feu-ok"), live ? 2500 : 0);
+      if (live) lettre(); break;
+    default:
+      duree = aller(pole, live); glyphe(e.evt === "Stop" ? "z" : "▤"); bulle(e.evt === "Stop" ? "" : e.bulle); fil(e.t, e.bulle);
+      if (e.evt === "Stop") $("drapeau")?.classList.remove("leve");
+  }
+  $("c-base").textContent = n.base; $("c-ecr").textContent = n.ecr; $("c-porte").textContent = n.porte;
+  $("etat").textContent = mode === "demo" ? L.demo_etat : mode === "relecture" ? L.relecture_etat : `${projet ? L.projet + projet + " · " : ""}${L.dernier}${dernier.slice(0, 8)}`;
+  return duree;
+}
+
+/* ========== Historique, relecture et démo ========== */
+function tours() {
+  const out = [];
+  Object.keys(jours).sort().forEach(j => { let cur = null;
+    jours[j].forEach(e => {
+      if (e.evt === "UserPromptSubmit" || !cur) { if (cur && cur.events.length > 1) out.push(cur); cur = { jour: j, debut: e.t, fin: e.t, events: [], bilan: null, etapes: [] }; }
+      cur.events.push(e); cur.fin = e.t; if (e.evt === "Bilan") cur.bilan = e.texte; if (e.evt === "Etape") cur.etapes.push(e.texte);
+      if (e.evt === "Stop") { cur.fini = true; out.push(cur); cur = null; } }); });
+  return out.filter(t => t.fini);
+}
+function dessinerTours() {
+  const liste = tours().slice(-15).reverse(), ul = $("tours"); ul.replaceChildren();
+  if (!liste.length) { const li = document.createElement("li"); li.className = "vide2"; li.textContent = L.aucun_tour; ul.appendChild(li); return; }
+  liste.forEach(t => { const li = document.createElement("li"), q = document.createElement("span"), w = document.createElement("span"), b = document.createElement("button");
+    const min = Math.max(1, Math.round((sec(t.fin) - sec(t.debut)) / 60));
+    q.className = "quand"; q.textContent = `${t.jour.slice(8, 10)}/${t.jour.slice(5, 7)} · ${t.debut.slice(0, 5)} · ${min} ${L.min} · ${t.events.length} ${L.actions}`;
+    w.className = "quoi"; w.textContent = t.bilan || (t.etapes.length ? t.etapes.join(" → ") : L.sans_resume);
+    b.textContent = L.rejouer; b.addEventListener("click", () => lancerRelecture(t.events, L.relecture_du(`${t.jour.slice(8, 10)}/${t.jour.slice(5, 7)}`, t.debut.slice(0, 5))));
+    li.append(q, b, w); ul.appendChild(li); });
+}
+function reinitialiser() {
+  etatInitial(); enCours = null; minuteries.forEach(clearTimeout); minuteries = [];
+  dort = false; bot.classList.remove("dort"); geste(null); dernierPipe = null; calquePaquets.replaceChildren();
+  $("fil").replaceChildren(); dessinerEnquete(false); dessinerBalance(); recit(L.attente, "attente", L.agent_attend, false);
+  bulle(""); glyphe("z"); $("drapeau")?.classList.remove("leve"); bot.classList.remove("marche");
+  bot.style.transitionDuration = "0s"; pos = SPOTS.desk; poser(pos); aller("desk", false);
+  aidesAZero();
+}
+// Relecture pilotable : barre d'avancement avec un repère par étape, vitesse x1 / x2 / x4, saut à un point du tour.
+let relEvents = [], relIndex = 0, vitRel = 1;
+const facteurRel = () => (mode === "demo" ? 1 : 1.4) * vitRel;
+function majBarre() { $("rel-rempli").style.width = `${relEvents.length ? 100 * relIndex / relEvents.length : 0}%`; }
+function sauter(i) {
+  reinitialiser(); relEvents.slice(0, i).forEach(e => appliquer(e, false));
+  relIndex = i; fileRel = relEvents.slice(i); occupeJusqua = Date.now() + 300; majBarre();
+}
+function lancerRelecture(events, titre, m = "relecture") {
+  mode = m; vitesse = facteurRel(); reinitialiser();
+  relEvents = [...events]; relIndex = 0; fileRel = [...events]; occupeJusqua = Date.now() + 500;
+  const barre = $("rel-barre"); barre.querySelectorAll(".rel-marque").forEach(b => b.remove());
+  relEvents.forEach((e, i) => { if (e.evt !== "Etape") return;
+    const b = document.createElement("button"); b.className = "rel-marque"; b.style.left = `${100 * i / relEvents.length}%`;
+    b.title = `${L.etape_min} ${e.n}/${e.total} : ${e.texte}`; b.setAttribute("aria-label", b.title);
+    b.addEventListener("click", ev => { ev.stopPropagation(); sauter(i); }); barre.appendChild(b); });
+  majBarre(); $("relecture-txt").textContent = titre; $("relecture").classList.add("on");
+}
+$("rel-barre").addEventListener("click", ev => { const r = ev.currentTarget.getBoundingClientRect(); sauter(Math.round((ev.clientX - r.left) / r.width * relEvents.length)); });
+document.querySelectorAll(".vitesses button").forEach(b => b.addEventListener("click", () => {
+  vitRel = Number(b.dataset.v); vitesse = facteurRel();
+  document.querySelectorAll(".vitesses button").forEach(x => x.classList.toggle("on", x === b));
+}));
+function finRelecture() {
+  mode = "direct"; vitesse = 1; fileRel = []; file = []; $("relecture").classList.remove("on");
+  reinitialiser(); (jours[AUJ] || []).forEach(e => appliquer(e, false));
+}
+$("btn-stop").addEventListener("click", finRelecture);
+// Démo : un tour fictif qui parcourt tout le pipeline. Rejouée dans la page, jamais écrite dans l'historique.
+function demo() {
+  let h = 9 * 3600; const t = () => { h += 7; return `${String(h / 3600 | 0).padStart(2, "0")}:${String(h / 60 % 60 | 0).padStart(2, "0")}:${String(h % 60).padStart(2, "0")}.000`; };
+  const pre = (pole, bulle, action = "read") => ({ evt: "PreToolUse", pole, bulle, action, id: pole + h });
+  const D = L.demo_ev, E = [
+    { evt: "UserPromptSubmit", bulle: D.prompt },
+    { evt: "Etape", texte: D.e1, n: 1, total: 5 },
+    pre("inbox", D.lire),
+    { evt: "Enquete", projet: "demo", texte: D.enquete },
+    pre("archive", D.archive, "tidy"),
+    { evt: "Etape", texte: D.e2, n: 2, total: 5 },
+    { evt: "PreToolUse", pole: "plan", bulle: D.envoi, action: "read", id: "envoi" },
+    { evt: "SubagentStart", agent: "demo-aide", type: PERSOS[0]?.match || "explore" },
+    ...SRC.map((s, i) => i % 2 ? { ...pre(s.id, D.src(s.label)), agent: "demo-aide" } : pre(s.id, D.src(s.label))),
+    { evt: "SubagentStop", agent: "demo-aide", type: PERSOS[0]?.match || "explore" },
+    { evt: "Fait", texte: D.fait1 },
+    { evt: "Fait", texte: D.fait2 },
+    { evt: "Etape", texte: D.e3, n: 3, total: 5 },
+    { evt: "Balance", etape: "avant", texte: D.ref },
+    ...ATE.map(w => pre(w.id, D.ate(w.label), "write")),
+    { evt: "Notification", pole: "light", bulle: D.attente },
+    { evt: "UserPromptSubmit", bulle: D.prompt },
+    { evt: "Etape", texte: D.e4, n: 4, total: 5 },
+    { evt: "PreToolUse", pole: "coffee", bulle: L.cafe, action: "read", id: "cafe" },
+    { evt: "Balance", etape: "apres", texte: D.apres },
+    { evt: "Balance", etape: "ok", texte: D.ok },
+    { evt: "Etape", texte: D.e5, n: 5, total: 5 },
+    pre("docs", D.docs, "write"), pre("ship", D.ship, "write"),
+    { evt: "PostToolUseFailure", id: "x" },
+    pre("plan", D.plan),
+    { evt: "Bilan", texte: D.bilan },
+    { evt: "Stop", pole: "desk", bulle: D.stop },
+  ].map(e => ({ t: t(), ...e }));
+  lancerRelecture(E, L.demo_titre, "demo");
+}
+$("btn-demo").addEventListener("click", () => {
+  // la démo est faite pour être vue et entendue : elle active le son (le clic l'autorise auprès du navigateur)
+  son = true; try { localStorage.setItem("aquarium-son", "1"); } catch {} majBoutonSon(); try { ctx(); } catch {}
+  demo();
+});
+
+/* ========== Lecture des fichiers d'événements ========== */
+async function charger(j) {
+  try { const r = await fetch(`data/${j}.jsonl?ts=${Date.now()}`, { cache: "no-store" }); if (!r.ok) return [];
+    return (await r.text()).split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; }
+}
+async function chargerHistorique() {
+  try { const html = await (await fetch(`data/?ts=${Date.now()}`, { cache: "no-store" })).text();
+    const dates = [...new Set([...html.matchAll(/(\d{4}-\d\d-\d\d)\.jsonl/g)].map(m => m[1]))].filter(d => d < AUJ).sort().slice(-4);
+    for (const d of dates) jours[d] = await charger(d); } catch {}
+}
+async function sonder() {
+  try { const r = await fetch(`data/${AUJ}.jsonl?ts=${Date.now()}`, { cache: "no-store" });
+    const lignes = r.ok ? (await r.text()).split("\n").filter(Boolean) : [];
+    const neufs = lignes.slice(vus).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    vus = lignes.length; (jours[AUJ] = jours[AUJ] || []).push(...neufs);
+    if (premier) { premier = false; neufs.forEach(e => appliquer(e, false)); dessinerTours(); demarrage(); }
+    else if (neufs.length) { if (mode === "direct") file.push(...neufs); if (neufs.some(e => e.evt === "Stop")) { dessinerTours(); signaler("historique"); } }
+  } catch {}
+}
+function demarrage() {  // ?rejouer=dernier (lanceur --rejouer) ou ?demo=1 (lanceur --demo)
+  const q = new URLSearchParams(location.search);
+  if (q.get("demo")) demo();
+  else if (q.get("rejouer") === "dernier") { const t = tours().pop(); if (t) lancerRelecture(t.events, L.relecture_dernier(t.debut.slice(0, 5))); }
+}
+
+setInterval(() => {
+  const f = mode === "direct" ? file : fileRel;
+  if (f.length && Date.now() >= occupeJusqua) {
+    const e = f.shift(), d = appliquer(e, true);
+    if (mode !== "direct") { relIndex++; majBarre(); }
+    const base = { Etape: 1800, Bilan: 4000, Enquete: 1300, Fait: 1400, Balance: 1300, UserPromptSubmit: 700, Notification: 1500 }[e.evt] || (e.evt === "PreToolUse" ? (mode === "demo" ? 1100 : 500) : 0);
+    occupeJusqua = Date.now() + d + base / (mode === "direct" ? 1 : facteurRel());   // d est déjà raccourci par la vitesse de marche
+  }
+  if (mode !== "direct" && !fileRel.length && Date.now() > occupeJusqua + 2500) finRelecture();
+  if (mode === "direct" && !dort && Date.now() - derniereActivite > 600000) endormir();   // 10 minutes sans rien : il s'endort au bureau
+  if (mode === "direct" && enCours && Date.now() - enCours.debut > 10000) { enCours.debut = Infinity; aller("coffee"); glyphe("☕"); bulle(L.cafe); }
+}, 150);
+dessinerBalance();
+function jourNuit() { const h = new Date().getHours(); scene.classList.toggle("nuit", h < 7 || h >= 20); scene.classList.toggle("soir", h >= 17 && h < 20); }
+jourNuit(); setInterval(jourNuit, 300000);
+if (location.protocol === "file:") {
+  // ouverte en double-cliquant sur index.html : le navigateur interdit alors la lecture des fichiers d'événements
+  $("etat").textContent = L.fichier;
+  recit(L.attente, "attente", L.fichier_txt, false);
+} else chargerHistorique().then(() => { setInterval(sonder, 1000); sonder(); });
+</script>
+</body>
+</html>

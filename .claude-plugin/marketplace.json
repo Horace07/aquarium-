@@ -1,0 +1,16 @@
+{
+  "name": "aquarium",
+  "description": "A live office that shows what your agent is doing, designed by Claude from your own project.",
+  "owner": {
+    "name": "Horace07",
+    "url": "https://github.com/Horace07"
+  },
+  "plugins": [
+    {
+      "name": "aquarium",
+      "description": "A live isometric office that shows what your agent and its sub-agents are doing, designed by Claude from your own project.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

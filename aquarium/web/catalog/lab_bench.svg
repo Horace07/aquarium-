@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-72 -100 169.6 154.8" data-w="1.8" data-d="1">
+  <polygon points="-32,16 25.6,44.8 25.6,10.8 -32,-18" fill="#aba79e"/>
+  <polygon points="57.6,28.8 25.6,44.8 25.6,10.8 57.6,-5.2" fill="#837f79"/>
+  <polygon points="0,-34 57.6,-5.2 25.6,10.8 -32,-18" fill="#cfcbc2"/>
+  <path d="M-12.6,-18.8 L-4.6,-34.8 L-4.6,-44.8 L1.4,-44.8 L1.4,-34.8 L9.4,-18.8 Z" fill="#e8eef5" opacity="0.85"/>
+  <path d="M-10.6,-19.8 L-6.6,-27.8 L3.4,-27.8 L7.4,-19.8 Z" fill="#5dcaa5"/>
+  <circle class="a-steam" cx="-1.6" cy="-48.8" r="2.5" fill="#5dcaa5" style="animation-delay:0s"/>
+  <path d="M5,-11.6 L13,-27.6 L13,-37.6 L19,-37.6 L19,-27.6 L27,-11.6 Z" fill="#e8eef5" opacity="0.85"/>
+  <path d="M7,-12.6 L11,-20.6 L21,-20.6 L25,-12.6 Z" fill="#e2a33a"/>
+  <circle class="a-steam" cx="16" cy="-41.6" r="2.5" fill="#e2a33a" style="animation-delay:0.6s"/>
+  <polygon points="22.4,-3.6 33.6,2 33.6,-6 22.4,-11.6" fill="#4d351f"/>
+  <polygon points="41.6,-2 33.6,2 33.6,-6 41.6,-10" fill="#3b2817"/>
+  <polygon points="30.4,-15.6 41.6,-10 33.6,-6 22.4,-11.6" fill="#6e553e"/>
+  <rect x="26.8" y="-28.56" width="4" height="18" rx="2" fill="#f09595"/>
+  <rect x="30" y="-26.96" width="4" height="18" rx="2" fill="#9cc3e6"/>
+  <rect x="33.2" y="-25.36" width="4" height="18" rx="2" fill="#f2c45a"/>
+</svg>

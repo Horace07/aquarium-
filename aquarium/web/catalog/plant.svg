@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -90 112 116" data-w="0.5" data-d="0.5">
+  <polygon points="-16,8 0,16 0,-4 -16,-12" fill="#aa5231"/>
+  <polygon points="16,8 0,16 0,-4 16,-12" fill="#823f26"/>
+  <polygon points="0,-20 16,-12 0,-4 -16,-12" fill="#cf7452"/>
+  <ellipse cx="0" cy="-12" rx="9" ry="4" fill="#5a3b24"/>
+  <path d="M-4,-12 L-2.5,-28 L-9,-36 L-6,-37 L0,-31 L6,-37 L9,-36 L2.5,-28 L4,-12 Z" fill="#b5d38a"/>
+  <circle cx="-9" cy="-39" r="7" fill="#3f7a2e"/>
+  <circle cx="9" cy="-39" r="7" fill="#3f7a2e"/>
+  <circle cx="0" cy="-38" r="7" fill="#3f7a2e"/>
+  <circle cx="-5" cy="-46" r="7" fill="#3f7a2e"/>
+  <circle cx="5" cy="-46" r="7" fill="#3f7a2e"/>
+  <circle cx="0" cy="-51" r="6" fill="#3f7a2e"/>
+  <circle cx="-10" cy="-41" r="2.2" fill="#5f9a3e"/>
+  <circle cx="-6" cy="-48" r="2.2" fill="#5f9a3e"/>
+  <circle cx="-1" cy="-53" r="2.2" fill="#5f9a3e"/>
+  <circle cx="4" cy="-48" r="2.2" fill="#5f9a3e"/>
+  <circle cx="8" cy="-41" r="2.2" fill="#5f9a3e"/>
+  <circle cx="-2" cy="-40" r="2.2" fill="#5f9a3e"/>
+  <circle cx="3" cy="-44" r="2.2" fill="#5f9a3e"/>
+</svg>

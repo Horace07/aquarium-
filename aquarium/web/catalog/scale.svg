@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-72 -100 163.2 151.6" data-w="1.6" data-d="1">
+  <polygon points="-32,16 19.2,41.6 19.2,11.6 -32,-14" fill="#68482e"/>
+  <polygon points="51.2,25.6 19.2,41.6 19.2,11.6 51.2,-4.4" fill="#4f3723"/>
+  <polygon points="0,-30 51.2,-4.4 19.2,11.6 -32,-14" fill="#8a694e"/>
+  <rect x="-2.4" y="-14.2" width="24" height="6" rx="2" fill="#b9a27a"/>
+  <line x1="9.6" y1="-9.2" x2="9.6" y2="-53.2" stroke="#d9c79f" stroke-width="4" stroke-linecap="round"/>
+  <g id="fleau" style="transform-origin:9.6px -53.2px">
+    <line x1="-30.4" y1="-53.2" x2="49.6" y2="-53.2" stroke="#d9c79f" stroke-width="4" stroke-linecap="round"/>
+    <line x1="-30.4" y1="-53.2" x2="-30.4" y2="-35.2" stroke="#d9c79f" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="-30.4" cy="-34.2" rx="15" ry="4.5" fill="#cdb88c"/>
+    <rect class="poids" id="poids-avant" x="-37.4" y="-47.2" width="14" height="12" rx="2" fill="#ef9f27"/>
+    <line x1="49.6" y1="-53.2" x2="49.6" y2="-35.2" stroke="#d9c79f" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="49.6" cy="-34.2" rx="15" ry="4.5" fill="#cdb88c"/>
+    <rect class="poids" id="poids-apres" x="42.6" y="-47.2" width="14" height="12" rx="2" fill="#5dcaa5"/>
+  </g>
+  <circle cx="9.6" cy="-53.2" r="4" fill="#ef9f27"/>
+  <text id="verdict-balance" x="67.6" y="-49.2" font-size="20" text-anchor="middle" font-weight="700" fill="#5dcaa5" opacity="0"/>
+</svg>

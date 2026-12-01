@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68.8 -120 136 158" data-w="0.85" data-d="0.9">
+  <polygon points="-28.8,14.4 -1.6,28 -1.6,-68 -28.8,-81.6" fill="#346858" data-tint="-0.15"/>
+  <polygon points="27.2,13.6 -1.6,28 -1.6,-68 27.2,-82.4" fill="#284f44" data-tint="-0.35"/>
+  <polygon points="0,-96 27.2,-82.4 -1.6,-68 -28.8,-81.6" fill="#548a7a" data-tint="0.12"/>
+  <polygon points="-17.6,-50 -4.16,-43.28 -4.16,-61.28 -17.6,-68" fill="#284f44" data-tint="-0.35"/>
+  <rect x="-14.88" y="-57.14" width="8" height="3" rx="1.5" fill="#d9d4ca"/>
+  <g class="a-slide">
+    <polygon points="-17.6,-26 -4.16,-19.28 -4.16,-37.28 -17.6,-44" fill="#284f44" data-tint="-0.35"/>
+    <rect x="-14.88" y="-33.14" width="8" height="3" rx="1.5" fill="#d9d4ca"/>
+  </g>
+  <polygon points="-17.6,-2 -4.16,4.72 -4.16,-13.28 -17.6,-20" fill="#284f44" data-tint="-0.35"/>
+  <rect x="-14.88" y="-9.14" width="8" height="3" rx="1.5" fill="#d9d4ca"/>
+  <circle class="a-blink" cx="-15.68" cy="-67.04" r="2.2" fill="#2c2a27" style="animation-delay:0s"/>
+  <circle class="a-blink" cx="-10.88" cy="-64.64" r="2.2" fill="#2c2a27" style="animation-delay:0.12s"/>
+  <circle class="a-blink" cx="-6.08" cy="-62.24" r="2.2" fill="#2c2a27" style="animation-delay:0.24s"/>
+</svg>

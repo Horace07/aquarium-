@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-72 -90 176 148" data-w="2" data-d="1">
+  <polygon points="-32,16 32,48 32,12 -32,-20" fill="#884626"/>
+  <polygon points="64,32 32,48 32,12 64,-4" fill="#68351d"/>
+  <polygon points="0,-36 64,-4 32,12 -32,-20" fill="#ab6746"/>
+  <g class="a-spin">
+    <circle cx="16" cy="-22" r="11" fill="none" stroke="#d9dde3" stroke-width="5" stroke-dasharray="4 3"/>
+    <circle cx="16" cy="-22" r="3.5" fill="#d9dde3"/>
+  </g>
+  <circle class="a-spark" cx="29" cy="-25" r="2" fill="#f2c45a" style="animation-delay:0s"/>
+  <circle class="a-spark" cx="29" cy="-25" r="2" fill="#f2c45a" style="animation-delay:0.17s"/>
+  <circle class="a-spark" cx="29" cy="-25" r="2" fill="#f2c45a" style="animation-delay:0.34s"/>
+  <polygon points="-6.4,-26.4 6.4,-20 6.4,-30 -6.4,-36.4" fill="#b84d29"/>
+  <polygon points="16,-24.8 6.4,-20 6.4,-30 16,-34.8" fill="#8c3b1f"/>
+  <polygon points="3.2,-41.2 16,-34.8 6.4,-30 -6.4,-36.4" fill="#dd6e49"/>
+</svg>

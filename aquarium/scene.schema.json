@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aquarium scene",
+  "description": "The office of one project, written by /aquarium-init in <project>/.aquarium/scene.json. Checked by aquarium/validate.py.",
+  "type": "object",
+  "required": [
+    "version",
+    "stations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "lang": {
+      "enum": [
+        "en",
+        "fr"
+      ],
+      "default": "en"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "Painted on the wall plaque and shown in the header."
+    },
+    "user": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The user's first name, or \"you\"."
+    },
+    "theme": {
+      "enum": [
+        "tech",
+        "data",
+        "plateau",
+        "support"
+      ],
+      "default": "data"
+    },
+    "project_pattern": {
+      "type": "string",
+      "description": "Regex with one group that extracts a project or ticket name from a path."
+    },
+    "fingerprint": {
+      "type": "string",
+      "description": "Written by validate.py --stamp: hash of what /aquarium-init read."
+    },
+    "stations": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,32}$"
+          },
+          "role": {
+            "enum": [
+              "source",
+              "workshop",
+              "fixed"
+            ],
+            "description": "source: back-wall cabinet; workshop: back-row workbench; fixed: one of the built-in stations (inbox, archive, check, docs, ship, plan, coffee, desk, light, board)."
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 14
+          },
+          "desc": {
+            "type": "string",
+            "maxLength": 90
+          },
+          "furniture": {
+            "type": "string",
+            "pattern": "^([a-z0-9_]+|custom:[a-z0-9_-]{1,40})$",
+            "description": "Catalog id (aquarium/web/catalog/index.json) or custom:<name> for .aquarium/furniture/<name>.svg."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "Sources only: tint of the cabinet."
+          },
+          "sound": {
+            "enum": [
+              "drawer",
+              "inbox",
+              "archive",
+              "code",
+              "gears",
+              "chart",
+              "check",
+              "docs",
+              "ship",
+              "light",
+              "coffee",
+              "plan",
+              "desk",
+              "board"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Fixed stations only: false removes it (desk and plan cannot be removed)."
+          }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "v0.3: one character per agent or sub-agent.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,32}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 14
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "match": {
+            "type": "string",
+            "description": "Sub-agent type that this character stands for."
+          },
+          "home": {
+            "type": "string",
+            "description": "Station id where the character works."
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "match",
+          "station"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "match": {
+            "type": "string",
+            "description": "Python regex searched (case-insensitive) in the command, the file path or the MCP tool name."
+          },
+          "station": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "read",
+              "write",
+              "check",
+              "tidy"
+            ],
+            "default": "read"
+          },
+          "bubble": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Overrides the theme colors.",
+      "properties": {
+        "floor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "wall": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    }
+  }
+}

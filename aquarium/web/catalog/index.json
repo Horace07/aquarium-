@@ -1,0 +1,616 @@
+{
+ "mailbox": {
+  "name": "Mailbox",
+  "family": "fixed",
+  "tags": [
+   "inbox",
+   "request",
+   "ticket",
+   "mail"
+  ],
+  "w": 0.95,
+  "d": 0.55,
+  "h": 70,
+  "sound": "inbox",
+  "tint": null,
+  "ids": [
+   "drapeau",
+   "lettre"
+  ],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.5,
+    0.46,
+    34
+   ],
+   "len": 26,
+   "fs": 7
+  },
+  "badge": [
+   0.25,
+   0.28,
+   58
+  ]
+ },
+ "archive_boxes": {
+  "name": "Archive boxes",
+  "family": "fixed",
+  "tags": [
+   "archive",
+   "history",
+   "past work",
+   "web",
+   "search"
+  ],
+  "w": 1.8,
+  "d": 1.2,
+  "h": 60,
+  "sound": "archive",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.9,
+    1.2,
+    13
+   ],
+   "len": 58
+  },
+  "badge": [
+   0.18,
+   1.15,
+   33
+  ]
+ },
+ "cabinet": {
+  "name": "Filing cabinet",
+  "family": "source",
+  "tags": [
+   "database",
+   "sql",
+   "warehouse",
+   "files",
+   "storage"
+  ],
+  "w": 0.85,
+  "d": 0.9,
+  "h": 100,
+  "sound": "drawer",
+  "tint": "#3d7a68",
+  "ids": [],
+  "label": {
+   "mode": "va",
+   "at": [
+    0.17,
+    0.9,
+    48
+   ],
+   "len": 84,
+   "fs": 10
+  },
+  "badge": null
+ },
+ "screen_code": {
+  "name": "Code screen",
+  "family": "workshop",
+  "tags": [
+   "code",
+   "sql",
+   "script",
+   "dev",
+   "query"
+  ],
+  "w": 1.8,
+  "d": 1,
+  "h": 80,
+  "sound": "code",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.9,
+    1,
+    16
+   ],
+   "len": 56
+  },
+  "badge": [
+   0.18,
+   0.95,
+   41
+  ]
+ },
+ "workbench_gears": {
+  "name": "Gear workbench",
+  "family": "workshop",
+  "tags": [
+   "build",
+   "etl",
+   "pipeline",
+   "ci",
+   "tooling",
+   "automation"
+  ],
+  "w": 2,
+  "d": 1,
+  "h": 70,
+  "sound": "gears",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    1,
+    1,
+    17
+   ],
+   "len": 62
+  },
+  "badge": [
+   0.18,
+   0.95,
+   43
+  ]
+ },
+ "screen_chart": {
+  "name": "Chart screen",
+  "family": "workshop",
+  "tags": [
+   "report",
+   "dashboard",
+   "bi",
+   "analytics",
+   "kpi"
+  ],
+  "w": 1.6,
+  "d": 1,
+  "h": 90,
+  "sound": "chart",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.8,
+    1,
+    16
+   ],
+   "len": 42
+  },
+  "badge": [
+   0.18,
+   0.95,
+   41
+  ]
+ },
+ "scale": {
+  "name": "Check scale",
+  "family": "fixed",
+  "tags": [
+   "check",
+   "test",
+   "quality",
+   "non-regression"
+  ],
+  "w": 1.6,
+  "d": 1,
+  "h": 80,
+  "sound": "check",
+  "tint": null,
+  "ids": [
+   "fleau",
+   "poids-avant",
+   "poids-apres",
+   "verdict-balance"
+  ],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.8,
+    1,
+    14
+   ],
+   "len": 50
+  },
+  "badge": [
+   0.18,
+   0.95,
+   37
+  ]
+ },
+ "writing_desk": {
+  "name": "Writing desk",
+  "family": "fixed",
+  "tags": [
+   "docs",
+   "writing",
+   "notes",
+   "report",
+   "email"
+  ],
+  "w": 1.8,
+  "d": 1,
+  "h": 60,
+  "sound": "docs",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.9,
+    1,
+    16
+   ],
+   "len": 56
+  },
+  "badge": [
+   0.18,
+   0.95,
+   41
+  ]
+ },
+ "delivery_cabinet": {
+  "name": "Delivery cabinet",
+  "family": "fixed",
+  "tags": [
+   "git",
+   "delivery",
+   "release",
+   "deploy",
+   "export"
+  ],
+  "w": 0.7,
+  "d": 0.7,
+  "h": 80,
+  "sound": "ship",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "va",
+   "at": [
+    0.35,
+    0.7,
+    28
+   ],
+   "len": 46
+  },
+  "badge": [
+   0.35,
+   0.35,
+   80
+  ]
+ },
+ "plan_table": {
+  "name": "Plan table",
+  "family": "fixed",
+  "tags": [
+   "plan",
+   "thinking",
+   "meeting"
+  ],
+  "w": 2,
+  "d": 2,
+  "h": 40,
+  "sound": "plan",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "dessus",
+   "at": [
+    1,
+    1,
+    21
+   ],
+   "len": 34
+  },
+  "badge": null
+ },
+ "coffee_machine": {
+  "name": "Coffee machine",
+  "family": "fixed",
+  "tags": [
+   "coffee",
+   "break",
+   "wait"
+  ],
+  "w": 0.7,
+  "d": 0.7,
+  "h": 70,
+  "sound": "coffee",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.35,
+    0.7,
+    13
+   ],
+   "len": 22,
+   "fs": 9
+  },
+  "badge": null
+ },
+ "agent_desk": {
+  "name": "Agent desk",
+  "family": "fixed",
+  "tags": [
+   "desk",
+   "rest",
+   "idle"
+  ],
+  "w": 1.6,
+  "d": 0.9,
+  "h": 70,
+  "sound": "desk",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.8,
+    0.9,
+    16
+   ],
+   "len": 50
+  },
+  "badge": null
+ },
+ "plant": {
+  "name": "Plant",
+  "family": "decor",
+  "tags": [
+   "decor"
+  ],
+  "w": 0.5,
+  "d": 0.5,
+  "h": 70,
+  "sound": null,
+  "tint": null,
+  "ids": [],
+  "label": null,
+  "badge": null
+ },
+ "server_rack": {
+  "name": "Server rack",
+  "family": "source",
+  "tags": [
+   "server",
+   "infra",
+   "cloud",
+   "database",
+   "kubernetes",
+   "hosting"
+  ],
+  "w": 0.85,
+  "d": 0.9,
+  "h": 115,
+  "sound": "drawer",
+  "tint": "#3a3f47",
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.42,
+    0.9,
+    101
+   ],
+   "len": 50,
+   "fs": 8
+  },
+  "badge": null
+ },
+ "card_file": {
+  "name": "Card file",
+  "family": "source",
+  "tags": [
+   "crm",
+   "contacts",
+   "customers",
+   "leads",
+   "prospects",
+   "records"
+  ],
+  "w": 0.85,
+  "d": 0.9,
+  "h": 75,
+  "sound": "drawer",
+  "tint": "#8a5a44",
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.42,
+    0.9,
+    51
+   ],
+   "len": 44,
+   "fs": 7.5
+  },
+  "badge": null
+ },
+ "mail_tray": {
+  "name": "Mail trays",
+  "family": "source",
+  "tags": [
+   "email",
+   "mail",
+   "inbox",
+   "messages",
+   "newsletter"
+  ],
+  "w": 0.85,
+  "d": 0.9,
+  "h": 85,
+  "sound": "inbox",
+  "tint": "#3f5f8a",
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.42,
+    0.9,
+    15
+   ],
+   "len": 50
+  },
+  "badge": null
+ },
+ "cloud_api": {
+  "name": "API cloud",
+  "family": "source",
+  "tags": [
+   "api",
+   "saas",
+   "web service",
+   "rest",
+   "graphql",
+   "integration"
+  ],
+  "w": 0.85,
+  "d": 0.9,
+  "h": 100,
+  "sound": "chart",
+  "tint": "#4f7a3f",
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.42,
+    0.8,
+    20
+   ],
+   "len": 36
+  },
+  "badge": null
+ },
+ "safe": {
+  "name": "Safe",
+  "family": "source",
+  "tags": [
+   "vault",
+   "finance",
+   "accounting",
+   "billing",
+   "payments",
+   "legal"
+  ],
+  "w": 0.85,
+  "d": 0.9,
+  "h": 75,
+  "sound": "drawer",
+  "tint": "#5a6a8a",
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.45,
+    0.85,
+    56
+   ],
+   "len": 40,
+   "fs": 8
+  },
+  "badge": null
+ },
+ "phone_desk": {
+  "name": "Phone desk",
+  "family": "workshop",
+  "tags": [
+   "calls",
+   "phone",
+   "sales",
+   "prospecting",
+   "support",
+   "customer service"
+  ],
+  "w": 1.8,
+  "d": 1,
+  "h": 80,
+  "sound": "inbox",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.9,
+    1,
+    16
+   ],
+   "len": 56
+  },
+  "badge": [
+   0.18,
+   0.95,
+   41
+  ]
+ },
+ "campaign_board": {
+  "name": "Campaign board",
+  "family": "workshop",
+  "tags": [
+   "campaign",
+   "marketing",
+   "planning",
+   "kanban",
+   "project",
+   "roadmap"
+  ],
+  "w": 1.6,
+  "d": 0.5,
+  "h": 110,
+  "sound": "docs",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.8,
+    0.25,
+    93
+   ],
+   "len": 60,
+   "fs": 8
+  },
+  "badge": [
+   0.12,
+   0.25,
+   104
+  ]
+ },
+ "lab_bench": {
+  "name": "Lab bench",
+  "family": "workshop",
+  "tags": [
+   "experiments",
+   "ml",
+   "data science",
+   "research",
+   "notebook",
+   "tests"
+  ],
+  "w": 1.8,
+  "d": 1,
+  "h": 80,
+  "sound": "code",
+  "tint": null,
+  "ids": [],
+  "label": {
+   "mode": "avant",
+   "at": [
+    0.9,
+    1,
+    16
+   ],
+   "len": 56
+  },
+  "badge": [
+   0.18,
+   0.95,
+   41
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Writes one line per agent action into <project>/.aquarium/data/ for the aquarium page, and tells Claude at session start when the office no longer reflects the project. Never logs commands, queries, prompts or file contents.",
+  "hooks": {
+    "PreToolUse": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "PostToolUse": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "PostToolUseFailure": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "PermissionDenied": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "Notification": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "PreCompact": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "SubagentStart": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "SubagentStop": [{"hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}],
+    "SessionStart": [{"matcher": "startup|resume|clear|compact", "hooks": [{"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\" 2>/dev/null || python3 \"${CLAUDE_PLUGIN_ROOT}/aquarium/hook.py\"", "timeout": 10}]}]
+  }
+}

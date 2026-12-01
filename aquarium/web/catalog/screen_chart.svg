@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-72 -110 163.2 161.6" data-w="1.6" data-d="1">
+  <polygon points="-32,16 19.2,41.6 19.2,7.6 -32,-18" fill="#835b37"/>
+  <polygon points="51.2,25.6 19.2,41.6 19.2,7.6 51.2,-8.4" fill="#64462a"/>
+  <polygon points="0,-34 51.2,-8.4 19.2,7.6 -32,-18" fill="#a67d58"/>
+  <polygon points="0.96,-30.48 36.16,-12.88 36.16,-62.88 0.96,-80.48" fill="#25282e"/>
+  <polygon points="40,-14.8 36.16,-12.88 36.16,-62.88 40,-64.8" fill="#1c1f23"/>
+  <polygon points="4.8,-82.4 40,-64.8 36.16,-62.88 0.96,-80.48" fill="#44484e"/>
+  <g class="a-grow" style="animation-delay:0s">
+    <polygon points="5.76,-36.08 10.56,-33.68 10.56,-47.68 5.76,-50.08" fill="#f2c45a"/>
+  </g>
+  <g class="a-grow" style="animation-delay:0.15s">
+    <polygon points="13.76,-32.08 18.56,-29.68 18.56,-55.68 13.76,-58.08" fill="#f2c45a"/>
+  </g>
+  <g class="a-grow" style="animation-delay:0.3s">
+    <polygon points="21.76,-28.08 26.56,-25.68 26.56,-45.68 21.76,-48.08" fill="#f2c45a"/>
+  </g>
+  <g class="a-grow" style="animation-delay:0.44999999999999996s">
+    <polygon points="29.76,-24.08 34.56,-21.68 34.56,-55.68 29.76,-58.08" fill="#f2c45a"/>
+  </g>
+</svg>

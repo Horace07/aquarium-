@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "lang": "en",
+  "title": "Agent office",
+  "user": "you",
+  "stations": [
+    {"id": "files", "label": "DATA", "role": "source", "furniture": "cabinet", "desc": "Data and configuration files"},
+    {"id": "code", "label": "CODE", "role": "workshop", "furniture": "screen_code", "desc": "Source code"},
+    {"id": "build", "label": "BUILD", "role": "workshop", "furniture": "workbench_gears", "desc": "Build, tests and tooling"}
+  ],
+  "rules": [
+    {"match": "\\b(npm|pnpm|yarn|pytest|cargo|go|mvn|gradle|make|dotnet)\\b", "station": "build", "action": "check", "bubble": "I build and test"},
+    {"match": "\\.(json|ya?ml|toml|csv|xml|ini|lock)\\b", "station": "files", "action": "read", "bubble": "I read the data files"},
+    {"match": "\\.(py|js|ts|tsx|jsx|java|go|rs|cs|rb|php|c|cpp|h|kt|swift|sql)\\b", "station": "code", "action": "read", "bubble": "I work on the code"}
+  ]
+}

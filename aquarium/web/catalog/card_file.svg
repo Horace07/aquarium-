@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68.8 -95 136 133" data-w="0.85" data-d="0.9">
+  <polygon points="-28.8,14.4 -1.6,28 -1.6,-28 -28.8,-41.6" fill="#754d3a" data-tint="-0.15"/>
+  <polygon points="27.2,13.6 -1.6,28 -1.6,-28 27.2,-42.4" fill="#5a3b2c" data-tint="-0.35"/>
+  <polygon points="0,-56 27.2,-42.4 -1.6,-28 -28.8,-41.6" fill="#986e5a" data-tint="0.12"/>
+  <polygon points="-25.6,8 -4.8,18.4 -4.8,2.4 -25.6,-8" fill="#613f30" data-tint="-0.3"/>
+  <rect x="-20.36" y="3.62" width="10" height="3" rx="1.5" fill="#d9d4ca"/>
+  <g class="a-slide">
+    <polygon points="-25.6,-12 -4.8,-1.6 -4.8,-17.6 -25.6,-28" fill="#613f30" data-tint="-0.3"/>
+    <rect x="-20.36" y="-16.38" width="10" height="3" rx="1.5" fill="#d9d4ca"/>
+  </g>
+  <polygon points="-3.84,-48.32 -15.04,-42.72 -15.04,-56.72 -3.84,-62.32" fill="#f3ead8"/>
+  <polygon points="1.28,-45.76 -9.92,-40.16 -9.92,-50.16 1.28,-55.76" fill="#f3ead8"/>
+  <polygon points="6.4,-43.2 -4.8,-37.6 -4.8,-51.6 6.4,-57.2" fill="#f2c45a"/>
+  <polygon points="11.52,-40.64 0.32,-35.04 0.32,-45.04 11.52,-50.64" fill="#f3ead8"/>
+</svg>
